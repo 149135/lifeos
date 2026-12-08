@@ -4,6 +4,7 @@
 
 **本地优先的个人数字化控制台 | Local-First Personal Digital Dashboard**
 
+[![CI](https://github.com/149135/lifeos/actions/workflows/ci.yml/badge.svg)](https://github.com/149135/lifeos/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/badge/version-v2.0.0-3B5BDB?style=flat-square)](./src/config/changelog.ts)
 [![License: MIT](https://img.shields.io/badge/License-MIT-12B886?style=flat-square)](./LICENSE)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
@@ -11,7 +12,7 @@
 [![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
-**简体中文** · [English](./README_EN.md)
+**简体中文** · [English](./README_EN.md) · [在线预览 Demo](https://149135.github.io/lifeos/)
 
 </div>
 
@@ -76,8 +77,8 @@
 
 ```bash
 # 1. 克隆仓库
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
+git clone https://github.com/149135/lifeos.git
+cd lifeos
 
 # 2. 安装依赖
 npm install
