@@ -1,0 +1,636 @@
+<html class="h-full" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LifeOS - 工作详情页</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans,+sans-serif:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "tertiary-fixed": "#70fbc4",
+            "on-secondary": "#ffffff",
+            "inverse-on-surface": "#ebf1ff",
+            "on-error": "#ffffff",
+            "secondary": "#585f6c",
+            "primary-fixed-dim": "#b8c3ff",
+            "error": "#ba1a1a",
+            "on-surface": "#151c27",
+            "on-primary-fixed-variant": "#0736ba",
+            "on-primary": "#ffffff",
+            "error-container": "#ffdad6",
+            "secondary-fixed-dim": "#c0c7d6",
+            "primary-fixed": "#dde1ff",
+            "surface-container": "#e7eefe",
+            "on-secondary-container": "#5e6572",
+            "secondary-container": "#dce2f3",
+            "primary": "#1a40c2",
+            "outline-variant": "#c4c5d6",
+            "outline": "#747686",
+            "surface-dim": "#d3daea",
+            "secondary-fixed": "#dce2f3",
+            "surface-bright": "#f9f9ff",
+            "on-tertiary-fixed-variant": "#005139",
+            "on-secondary-fixed-variant": "#404754",
+            "on-tertiary-fixed": "#002115",
+            "surface-container-lowest": "#ffffff",
+            "on-background": "#151c27",
+            "on-surface-variant": "#444654",
+            "on-secondary-fixed": "#151c27",
+            "surface-container-highest": "#dce2f3",
+            "on-tertiary-container": "#76ffc8",
+            "on-error-container": "#93000a",
+            "on-primary-fixed": "#001355",
+            "background": "#f9f9ff",
+            "surface-container-high": "#e2e8f8",
+            "inverse-surface": "#2a313d",
+            "surface-tint": "#3052d2",
+            "primary-container": "#3b5bdb",
+            "tertiary-fixed-dim": "#50dea9",
+            "inverse-primary": "#b8c3ff",
+            "surface": "#f9f9ff",
+            "on-primary-container": "#e2e5ff",
+            "surface-container-low": "#f0f3ff",
+            "tertiary-container": "#007654",
+            "surface-variant": "#dce2f3",
+            "tertiary": "#005b40",
+            "on-tertiary": "#ffffff"
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+          spacing: {
+            margin: "2rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem",
+            gutter: "1.5rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem"
+          },
+          fontFamily: {
+            "headline-sm": ["\"Noto Sans, sans-serif\""],
+            "headline-lg": ["\"Noto Sans, sans-serif\""],
+            "caption-medium": ["\"Inter, Noto Sans, sans-serif\""],
+            "body-md-medium": ["\"Noto Sans, sans-serif\""],
+            "body-md": ["\"Noto Sans, sans-serif\""],
+            caption: ["\"Inter, Noto Sans, sans-serif\""],
+            "headline-md": ["\"Noto Sans, sans-serif\""]
+          },
+          fontSize: {
+            "headline-sm": ["20px", { lineHeight: "28px", fontWeight: "600" }],
+            "headline-lg": ["32px", { lineHeight: "40px", fontWeight: "700" }],
+            "caption-medium": ["12px", { lineHeight: "16px", fontWeight: "500" }],
+            "body-md-medium": ["14px", { lineHeight: "20px", fontWeight: "500" }],
+            "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            caption: ["12px", { lineHeight: "16px", fontWeight: "400" }],
+            "headline-md": ["24px", { lineHeight: "32px", fontWeight: "600" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased min-h-full flex flex-col selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="sticky top-0 w-full z-40 bg-surface dark:bg-inverse-surface border-b border-outline-variant shadow-sm">
+<div class="flex justify-between items-center w-full px-margin h-16 max-w-[1440px] mx-auto">
+<div class="flex items-center space-x-4">
+<span class="font-headline-md text-headline-md font-bold text-primary dark:text-inverse-primary tracking-tight" style="color: #1F2937;">LifeOS</span>
+<span class="bg-primary-container text-on-primary-container px-2 py-0.5 rounded-full text-caption-medium font-caption-medium">v1.1</span>
+<div class="h-5 w-[1px] bg-outline-variant"></div>
+<div class="flex flex-col">
+<span class="text-caption font-caption-medium text-on-surface">晚上好，Alex</span>
+<span class="text-[11px] text-on-surface-variant leading-none">2026年12月8日 星期二</span>
+</div>
+</div>
+<div class="flex-1 max-w-md mx-8">
+<div class="relative">
+<span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-outline" data-icon="search">
+<span class="material-symbols-outlined text-base">search</span>
+</span>
+<input class="w-full h-10 pl-9 pr-12 bg-surface-container-low border border-outline-variant rounded-lg text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary transition-colors" placeholder="搜索记录、任务、笔记… ⌘K" type="text"/>
+<div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+<kbd class="px-1.5 py-0.5 text-[10px] bg-surface-container border border-outline-variant rounded text-on-surface-variant font-mono">⌘K</kbd>
+</div>
+</div>
+</div>
+<div class="flex items-center space-x-3">
+<div class="relative">
+<button class="flex items-center space-x-1 bg-primary text-on-primary px-3.5 h-9 rounded-lg hover:bg-primary/90 transition-colors font-body-md-medium text-body-md-medium">
+<span class="material-symbols-outlined text-sm">add</span>
+<span>快速记录</span>
+<span class="material-symbols-outlined text-sm">expand_more</span>
+</button>
+</div>
+<button aria-label="通知" class="relative p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg transition-colors">
+<span class="material-symbols-outlined text-xl">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button aria-label="主题切换" class="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg transition-colors">
+<span class="material-symbols-outlined text-xl">dark_mode</span>
+</button>
+<div class="pl-1">
+<img class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="A professional studio portrait of a young male software architect with short dark hair, wearing a minimalist navy blue crewneck sweater, set against a clean neutral gray background with soft, diffused studio lighting conveying a modern and focused aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMYUFDua2ncJA0idN7HD9aCJHLd_NYH1uOFL309_I0d8ZZcdUE47sbq4bwFpLn8iTEjkcMm9PcKgzkF9P2uqpnFQZIFqAjmC6Kya4cYv63NO8RLs_Y63CqUuldXBtvHmmNiIjRaE4oyg59AZFdIwJUVbA2exPwdeoy76xz1I6-ZOKc5Q7mBjSWH9EgGRwfRCqDhaNkhVnuV6NpFqLLWf8kOddj2X6RDkMTk5Qy6AamKXx1eyie4n-YQObBcUGL"/>
+</div>
+</div>
+</div>
+</header>
+<div class="flex flex-1 max-w-[1440px] mx-auto w-full relative">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 bottom-0 w-[240px] z-30 bg-surface-container-low dark:bg-inverse-surface border-r border-outline-variant flex flex-col justify-between p-space-md h-[calc(100vh-4rem)] select-none">
+<div class="space-y-6">
+<div class="flex items-center space-x-3 px-2 py-1.5"><img class="w-8 h-8 rounded-full object-cover border border-outline-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMYUFDua2ncJA0idN7HD9aCJHLd_NYH1uOFL309_I0d8ZZcdUE47sbq4bwFpLn8iTEjkcMm9PcKgzkF9P2uqpnFQZIFqAjmC6Kya4cYv63NO8RLs_Y63CqUuldXBtvHmmNiIjRaE4oyg59AZFdIwJUVbA2exPwdeoy76xz1I6-ZOKc5Q7mBjSWH9EgGRwfRCqDhaNkhVnuV6NpFqLLWf8kOddj2X6RDkMTk5Qy6AamKXx1eyie4n-YQObBcUGL"/><div class="flex flex-col overflow-hidden"><span class="font-body-md-medium text-body-md-medium text-on-surface truncate">Alex Morgan</span><span class="text-caption text-on-surface-variant truncate">Personal Workspace</span></div></div>
+<nav class="space-y-1">
+<a class="flex items-center space-x-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-xl">dashboard</span>
+<span class="font-body-md text-body-md">总览控制台</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-xl">account_balance</span>
+<span class="font-body-md text-body-md">生活</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2 bg-surface-container-high text-primary font-body-md-medium rounded-lg transition-colors duration-150" href="#"><span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">work</span><span class="font-body-md text-body-md font-medium text-primary">工作</span></a>
+<a class="flex items-center space-x-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-xl">school</span>
+<span class="font-body-md text-body-md">学习</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-xl">bolt</span>
+<span class="font-body-md text-body-md">能力</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-xl">pie_chart</span>
+<span class="font-body-md text-body-md">理财</span>
+</a>
+</nav>
+<div class="pt-2">
+<div class="px-3 pb-2 text-[11px] font-caption-medium text-outline uppercase tracking-wider">记录</div>
+<div class="space-y-1">
+<a class="flex items-center space-x-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-xl">edit_note</span>
+<span class="font-body-md text-body-md">日记随笔</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-xl">flag</span>
+<span class="font-body-md text-body-md">目标计划</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-xl">track_changes</span>
+<span class="font-body-md text-body-md">习惯打卡</span>
+</a>
+</div>
+</div>
+</div>
+<div class="space-y-4 pt-4 border-t border-outline-variant">
+<div class="space-y-1">
+<a class="flex items-center space-x-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-xl">settings</span>
+<span class="font-body-md text-body-md">设置</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<div class="flex items-center space-x-3">
+<span class="material-symbols-outlined text-xl">update</span>
+<span class="font-body-md text-body-md">更新日志</span>
+</div>
+<span class="w-2 h-2 bg-error rounded-full"></span>
+</a>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-[240px] flex-1 px-margin py-6 max-w-[1200px] mx-auto flex flex-col">
+<!-- Page Header & Project Tabs -->
+<div class="flex flex-col space-y-4 mb-6">
+<!-- Upper Title Row -->
+<div class="flex justify-between items-center">
+<div class="flex items-center space-x-3">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">工作详情</h1>
+<p class="text-caption text-on-surface-variant">多项目任务看板、周度工时统计与工作复盘</p>
+</div>
+</div>
+<div class="flex items-center space-x-3">
+<div class="bg-surface-container p-1 rounded-lg flex items-center space-x-1 border border-outline-variant">
+<button class="px-3 py-1 bg-surface rounded text-caption-medium font-caption-medium text-on-surface shadow-sm">看板</button>
+<button class="px-3 py-1 text-caption text-on-surface-variant hover:text-on-surface transition-colors">列表</button>
+</div>
+<button class="flex items-center space-x-1.5 bg-primary text-on-primary px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors font-body-md-medium text-body-md-medium shadow-sm">
+<span class="material-symbols-outlined text-sm">add</span>
+<span>新建任务</span>
+</button>
+</div>
+</div>
+<!-- Lower Project Tabs & Filter Row -->
+<div class="flex items-center justify-between border-b border-outline-variant pt-2">
+<div class="flex space-x-6 overflow-x-auto">
+<button class="flex items-center space-x-2 pb-3 border-b-2 border-primary text-primary font-body-md-medium text-body-md-medium relative">
+<span>LifeOS 客户端 V1.0</span>
+<span class="bg-primary-fixed text-on-primary-fixed px-1.5 py-0.2 rounded-full text-[11px] font-mono">11</span>
+</button>
+<button class="flex items-center space-x-2 pb-3 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors font-body-md text-body-md">
+<span>Design System 2.0</span>
+<span class="bg-surface-container-high text-on-surface-variant px-1.5 py-0.2 rounded-full text-[11px] font-mono">5</span>
+</button>
+<button class="flex items-center space-x-2 pb-3 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors font-body-md text-body-md">
+<span>核心架构重构</span>
+<span class="bg-surface-container-high text-on-surface-variant px-1.5 py-0.2 rounded-full text-[11px] font-mono">4</span>
+</button>
+<button class="flex items-center space-x-2 pb-3 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors font-body-md text-body-md">
+<span>Q4 性能优化</span>
+<span class="bg-surface-container-high text-on-surface-variant px-1.5 py-0.2 rounded-full text-[11px] font-mono">3</span>
+</button>
+</div>
+<div class="flex items-center space-x-2 pb-2">
+<button class="flex items-center space-x-1 text-on-surface-variant hover:text-on-surface px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface text-caption-medium transition-colors">
+<span class="material-symbols-outlined text-sm">add</span>
+<span>新建项目</span>
+</button>
+<button class="flex items-center space-x-1 text-on-surface-variant hover:text-on-surface px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface text-caption-medium transition-colors">
+<span class="material-symbols-outlined text-sm">filter_list</span>
+<span>优先级筛选</span>
+<span class="material-symbols-outlined text-sm">expand_more</span>
+</button>
+</div>
+</div><div class="flex items-center justify-between py-3 px-4 bg-surface-container-low/60 border border-outline-variant rounded-xl mt-3"><div class="flex items-center space-x-4 flex-1 pr-6"><span class="text-caption-medium text-on-surface-variant">整体进度 (72%)</span><div class="flex-1 bg-surface-container h-2 rounded-full overflow-hidden"><div class="bg-primary h-full rounded-full" style="width: 72%;"></div></div></div><div class="flex items-center space-x-6 text-caption text-on-surface-variant font-mono"><span>剩余任务: <strong class="text-on-surface">8 项</strong></span><span>距里程碑: <strong class="text-primary">5 天</strong></span></div></div>
+</div>
+<!-- Main Dual-Column Grid (9 Columns Kanban + 3 Columns Sidebar) -->
+<div class="grid grid-cols-12 gap-gutter items-start">
+<!-- Left Kanban View (9 Columns) -->
+<div class="col-span-9 grid grid-cols-4 gap-4">
+<!-- Column 1: 待办 (3) -->
+<div class="bg-surface-container-low/50 border border-outline-variant rounded-xl p-3 flex flex-col space-y-3">
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-body-md-medium text-body-md-medium text-on-surface">待办</span>
+<span class="bg-surface-container-high text-on-surface-variant px-1.5 py-0.2 rounded-full text-[11px] font-mono">3</span>
+</div>
+<button class="text-outline hover:text-on-surface p-1 rounded transition-colors"><span class="material-symbols-outlined text-base">add</span></button>
+</div>
+<div class="flex flex-col space-y-3">
+<!-- Task Card 1 -->
+<div class="bg-surface border border-outline-variant rounded-lg p-3.5 shadow-sm hover:border-primary/50 transition-colors cursor-pointer space-y-2.5">
+<div class="flex items-start justify-between">
+<span class="font-body-md-medium text-body-md-medium text-on-surface leading-snug">编写移动端响应式断点规范</span>
+<span class="material-symbols-outlined text-outline text-base">more_horiz</span>
+</div>
+<div class="flex items-center justify-between text-caption text-on-surface-variant">
+<span class="bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded text-[11px] font-medium">P1</span>
+<div class="flex items-center space-x-1">
+<span class="material-symbols-outlined text-xs">calendar_today</span>
+<span class="font-mono text-[11px]">12月10日</span>
+</div>
+</div>
+<div class="space-y-1 pt-1">
+<div class="flex justify-between text-[11px] text-on-surface-variant font-mono">
+<span>子任务</span>
+<span>1/4</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 25%;"></div>
+</div>
+</div>
+</div>
+<!-- Task Card 2 -->
+<div class="bg-surface border border-outline-variant rounded-lg p-3.5 shadow-sm hover:border-primary/50 transition-colors cursor-pointer space-y-2.5">
+<div class="flex items-start justify-between">
+<span class="font-body-md-medium text-body-md-medium text-on-surface leading-snug">梳理第三方 OAuth 鉴权回调文档</span>
+<span class="material-symbols-outlined text-outline text-base">more_horiz</span>
+</div>
+<div class="flex items-center justify-between text-caption text-on-surface-variant">
+<span class="bg-surface-container-high text-on-secondary-container px-2 py-0.5 rounded text-[11px] font-medium">P2</span>
+<div class="flex items-center space-x-1">
+<span class="material-symbols-outlined text-xs">calendar_today</span>
+<span class="font-mono text-[11px]">12月12日</span>
+</div>
+</div>
+<div class="space-y-1 pt-1">
+<div class="flex justify-between text-[11px] text-on-surface-variant font-mono">
+<span>子任务</span>
+<span>0/3</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 0%;"></div>
+</div>
+</div>
+</div>
+<!-- Task Card 3 -->
+<div class="bg-surface border border-outline-variant rounded-lg p-3.5 shadow-sm hover:border-primary/50 transition-colors cursor-pointer space-y-2.5">
+<div class="flex items-start justify-between">
+<span class="font-body-md-medium text-body-md-medium text-on-surface leading-snug">整理周会产品需求评审材料</span>
+<span class="material-symbols-outlined text-outline text-base">more_horiz</span>
+</div>
+<div class="flex items-center justify-between text-caption text-on-surface-variant">
+<span class="bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded text-[11px] font-medium">P1</span>
+<div class="flex items-center space-x-1">
+<span class="material-symbols-outlined text-xs">calendar_today</span>
+<span class="font-mono text-[11px]">12月11日</span>
+</div>
+</div>
+<div class="space-y-1 pt-1">
+<div class="flex justify-between text-[11px] text-on-surface-variant font-mono">
+<span>子任务</span>
+<span>2/5</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 40%;"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Column 2: 进行中 (3) -->
+<div class="bg-surface-container-low/50 border border-outline-variant rounded-xl p-3 flex flex-col space-y-3">
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span class="font-body-md-medium text-body-md-medium text-on-surface">进行中</span>
+<span class="bg-primary-fixed text-on-primary-fixed px-1.5 py-0.2 rounded-full text-[11px] font-mono font-medium">3</span>
+</div>
+<button class="text-outline hover:text-on-surface p-1 rounded transition-colors"><span class="material-symbols-outlined text-base">add</span></button>
+</div>
+<div class="flex flex-col space-y-3">
+<!-- Task Card 1 -->
+<div class="bg-surface border border-outline-variant rounded-lg p-3.5 shadow-sm hover:border-primary/50 transition-colors cursor-pointer space-y-2.5">
+<div class="flex items-start justify-between">
+<span class="font-body-md-medium text-body-md-medium text-on-surface leading-snug">实现理财模块收支流水多维筛选</span>
+<span class="material-symbols-outlined text-outline text-base">more_horiz</span>
+</div>
+<div class="flex items-center justify-between text-caption text-on-surface-variant">
+<span class="bg-error-container text-on-error-container px-2 py-0.5 rounded text-[11px] font-medium">P0</span>
+<div class="flex items-center space-x-1 text-primary font-medium">
+<span class="material-symbols-outlined text-xs">schedule</span>
+<span class="font-mono text-[11px]">今天 18:00</span>
+</div>
+</div>
+<div class="space-y-1 pt-1">
+<div class="flex justify-between text-[11px] text-on-surface-variant font-mono">
+<span>子任务</span>
+<span>3/4</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary-container h-full rounded-full" style="width: 75%;"></div>
+</div>
+</div>
+</div>
+<!-- Task Card 2 -->
+<div class="bg-surface border border-outline-variant rounded-lg p-3.5 shadow-sm hover:border-primary/50 transition-colors cursor-pointer space-y-2.5">
+<div class="flex items-start justify-between">
+<span class="font-body-md-medium text-body-md-medium text-on-surface leading-snug">统一全局快捷键 ⌘K 命令面板</span>
+<span class="material-symbols-outlined text-outline text-base">more_horiz</span>
+</div>
+<div class="flex items-center justify-between text-caption text-on-surface-variant">
+<span class="bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded text-[11px] font-medium">P1</span>
+<div class="flex items-center space-x-1">
+<span class="material-symbols-outlined text-xs">schedule</span>
+<span class="font-mono text-[11px]">明天</span>
+</div>
+</div>
+<div class="space-y-1 pt-1">
+<div class="flex justify-between text-[11px] text-on-surface-variant font-mono">
+<span>子任务</span>
+<span>2/3</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary-container h-full rounded-full" style="width: 66%;"></div>
+</div>
+</div>
+</div>
+<!-- Task Card 3 -->
+<div class="bg-surface border border-outline-variant rounded-lg p-3.5 shadow-sm hover:border-primary/50 transition-colors cursor-pointer space-y-2.5">
+<div class="flex items-start justify-between">
+<span class="font-body-md-medium text-body-md-medium text-on-surface leading-snug">优化学习热力图大数据渲染帧率</span>
+<span class="material-symbols-outlined text-outline text-base">more_horiz</span>
+</div>
+<div class="flex items-center justify-between text-caption text-on-surface-variant">
+<span class="bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded text-[11px] font-medium">P1</span>
+<div class="flex items-center space-x-1">
+<span class="material-symbols-outlined text-xs">calendar_today</span>
+<span class="font-mono text-[11px]">12月10日</span>
+</div>
+</div>
+<div class="space-y-1 pt-1">
+<div class="flex justify-between text-[11px] text-on-surface-variant font-mono">
+<span>子任务</span>
+<span>1/2</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary-container h-full rounded-full" style="width: 50%;"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Column 3: 待审核 (2) -->
+<div class="bg-surface-container-low/50 border border-outline-variant rounded-xl p-3 flex flex-col space-y-3">
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-body-md-medium text-body-md-medium text-on-surface">待审核</span>
+<span class="bg-surface-container-high text-on-surface-variant px-1.5 py-0.2 rounded-full text-[11px] font-mono">2</span>
+</div>
+<button class="text-outline hover:text-on-surface p-1 rounded transition-colors"><span class="material-symbols-outlined text-base">add</span></button>
+</div>
+<div class="flex flex-col space-y-3">
+<!-- Task Card 1 -->
+<div class="bg-surface border border-outline-variant rounded-lg p-3.5 shadow-sm hover:border-primary/50 transition-colors cursor-pointer space-y-2.5">
+<div class="flex items-start justify-between">
+<span class="font-body-md-medium text-body-md-medium text-on-surface leading-snug">重构 Design Tokens 色彩变量表</span>
+<span class="material-symbols-outlined text-outline text-base">more_horiz</span>
+</div>
+<div class="flex items-center justify-between text-caption text-on-surface-variant">
+<span class="bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded text-[11px] font-medium">P1</span>
+<div class="flex items-center space-x-1">
+<span class="material-symbols-outlined text-xs">schedule</span>
+<span class="font-mono text-[11px]">今天</span>
+</div>
+</div>
+<div class="space-y-1 pt-1">
+<div class="flex justify-between text-[11px] text-on-surface-variant font-mono">
+<span>子任务</span>
+<span>4/4</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-tertiary h-full rounded-full" style="width: 100%;"></div>
+</div>
+</div>
+</div>
+<!-- Task Card 2 -->
+<div class="bg-surface border border-outline-variant rounded-lg p-3.5 shadow-sm hover:border-primary/50 transition-colors cursor-pointer space-y-2.5">
+<div class="flex items-start justify-between">
+<span class="font-body-md-medium text-body-md-medium text-on-surface leading-snug">修复暗色模式下边框对比度异常</span>
+<span class="material-symbols-outlined text-outline text-base">more_horiz</span>
+</div>
+<div class="flex items-center justify-between text-caption text-on-surface-variant">
+<span class="bg-error-container text-on-error-container px-2 py-0.5 rounded text-[11px] font-medium">P0</span>
+<div class="flex items-center space-x-1">
+<span class="material-symbols-outlined text-xs">schedule</span>
+<span class="font-mono text-[11px]">今天</span>
+</div>
+</div>
+<div class="space-y-1 pt-1">
+<div class="flex justify-between text-[11px] text-on-surface-variant font-mono">
+<span>子任务</span>
+<span>2/2</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-tertiary h-full rounded-full" style="width: 100%;"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Column 4: 已完成 (3) -->
+<div class="bg-surface-container-low/50 border border-outline-variant rounded-xl p-3 flex flex-col space-y-3">
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim"></span>
+<span class="font-body-md-medium text-body-md-medium text-on-surface">已完成</span>
+<span class="bg-surface-container-high text-on-surface-variant px-1.5 py-0.2 rounded-full text-[11px] font-mono">3</span>
+</div>
+<button class="text-outline hover:text-on-surface p-1 rounded transition-colors"><span class="material-symbols-outlined text-base">add</span></button>
+</div>
+<div class="flex flex-col space-y-3">
+<!-- Task Card 1 -->
+<div class="bg-surface border border-outline-variant rounded-lg p-3.5 shadow-sm opacity-80 hover:opacity-100 transition-opacity cursor-pointer space-y-2.5">
+<div class="flex items-start justify-between">
+<span class="font-body-md-medium text-body-md-medium text-on-surface line-through leading-snug">完成 V1.0 总览控制台核心布局</span>
+<span class="material-symbols-outlined text-outline text-base">check_circle</span>
+</div>
+<div class="flex items-center justify-between text-caption text-on-surface-variant">
+<span class="bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded text-[11px] font-medium">P0</span>
+<div class="flex items-center space-x-1">
+<span class="material-symbols-outlined text-xs">done</span>
+<span class="font-mono text-[11px]">12月6日</span>
+</div>
+</div>
+<div class="space-y-1 pt-1">
+<div class="flex justify-between text-[11px] text-on-surface-variant font-mono">
+<span>子任务</span>
+<span>5/5</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-tertiary-container h-full rounded-full" style="width: 100%;"></div>
+</div>
+</div>
+</div>
+<!-- Task Card 2 -->
+<div class="bg-surface border border-outline-variant rounded-lg p-3.5 shadow-sm opacity-80 hover:opacity-100 transition-opacity cursor-pointer space-y-2.5">
+<div class="flex items-start justify-between">
+<span class="font-body-md-medium text-body-md-medium text-on-surface line-through leading-snug">API 网关鉴权接口联调与提测</span>
+<span class="material-symbols-outlined text-outline text-base">check_circle</span>
+</div>
+<div class="flex items-center justify-between text-caption text-on-surface-variant">
+<span class="bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded text-[11px] font-medium">P1</span>
+<div class="flex items-center space-x-1">
+<span class="material-symbols-outlined text-xs">done</span>
+<span class="font-mono text-[11px]">12月7日</span>
+</div>
+</div>
+<div class="space-y-1 pt-1">
+<div class="flex justify-between text-[11px] text-on-surface-variant font-mono">
+<span>子任务</span>
+<span>3/3</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-tertiary-container h-full rounded-full" style="width: 100%;"></div>
+</div>
+</div>
+</div>
+<!-- Task Card 3 -->
+<div class="bg-surface border border-outline-variant rounded-lg p-3.5 shadow-sm opacity-80 hover:opacity-100 transition-opacity cursor-pointer space-y-2.5">
+<div class="flex items-start justify-between">
+<span class="font-body-md-medium text-body-md-medium text-on-surface line-through leading-snug">搭建本地自动化构建与校验脚本</span>
+<span class="material-symbols-outlined text-outline text-base">check_circle</span>
+</div>
+<div class="flex items-center justify-between text-caption text-on-surface-variant">
+<span class="bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded text-[11px] font-medium">P2</span>
+<div class="flex items-center space-x-1">
+<span class="material-symbols-outlined text-xs">done</span>
+<span class="font-mono text-[11px]">12月5日</span>
+</div>
+</div>
+<div class="space-y-1 pt-1">
+<div class="flex justify-between text-[11px] text-on-surface-variant font-mono">
+<span>子任务</span>
+<span>2/2</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-tertiary-container h-full rounded-full" style="width: 100%;"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Sidebar (3 Columns, stacked cards with 20px gap) -->
+<div class="col-span-3 flex flex-col space-y-5">
+<!-- Top Card: 本周工时统计 -->
+<div class="bg-surface border border-outline-variant rounded-xl p-5 shadow-sm flex flex-col space-y-4">
+<div class="flex flex-col">
+<span class="text-caption text-on-surface-variant font-caption-medium">本周工时统计</span>
+<div class="flex items-baseline space-x-2 mt-1">
+<span class="font-headline-lg text-headline-lg text-on-surface font-mono">34.5h</span>
+<span class="text-caption text-on-surface-variant">目标 40h · 较上周 +2.5h</span>
+</div>
+</div>
+<!-- Bar Chart Component -->
+<div class="h-36 flex items-end justify-between pt-4 pb-2 border-b border-outline-variant px-1"><div class="flex flex-col items-center space-y-1 flex-1 h-full justify-end"><span class="text-[9px] font-mono text-on-surface-variant">6.5</span><div class="w-full max-w-[20px] bg-[#3B5BDB] rounded-t" style="height: 65%;"></div><span class="text-[11px] text-on-surface-variant font-mono mt-1">一</span></div><div class="flex flex-col items-center space-y-1 flex-1 h-full justify-end"><span class="text-[9px] font-mono text-on-surface-variant">8.0</span><div class="w-full max-w-[20px] bg-[#3B5BDB] rounded-t" style="height: 80%;"></div><span class="text-[11px] text-on-surface-variant font-mono mt-1">二</span></div><div class="flex flex-col items-center space-y-1 flex-1 h-full justify-end"><span class="text-[9px] font-mono text-on-surface-variant">5.5</span><div class="w-full max-w-[20px] bg-[#3B5BDB] rounded-t" style="height: 55%;"></div><span class="text-[11px] text-on-surface-variant font-mono mt-1">三</span></div><div class="flex flex-col items-center space-y-1 flex-1 h-full justify-end"><span class="text-[9px] font-mono text-primary font-bold">9.0</span><div class="w-full max-w-[20px] bg-[#1A40C2] rounded-t" style="height: 90%;"></div><span class="text-[11px] text-primary font-bold font-mono mt-1">四</span></div><div class="flex flex-col items-center space-y-1 flex-1 h-full justify-end"><span class="text-[9px] font-mono text-on-surface-variant">5.5</span><div class="w-full max-w-[20px] bg-[#3B5BDB] rounded-t" style="height: 55%;"></div><span class="text-[11px] text-on-surface-variant font-mono mt-1">五</span></div><div class="flex flex-col items-center space-y-1 flex-1 h-full justify-end"><span class="text-[9px] font-mono text-on-surface-variant">0</span><div class="w-full max-w-[20px] bg-outline-variant/40 rounded-t" style="height: 4%;"></div><span class="text-[11px] text-on-surface-variant font-mono mt-1">六</span></div><div class="flex flex-col items-center space-y-1 flex-1 h-full justify-end"><span class="text-[9px] font-mono text-on-surface-variant">0</span><div class="w-full max-w-[20px] bg-outline-variant/40 rounded-t" style="height: 4%;"></div><span class="text-[11px] text-on-surface-variant font-mono mt-1">日</span></div></div>
+<!-- Categories breakdown -->
+<div class="space-y-2 pt-1 text-body-md">
+<div class="flex justify-between items-center text-on-surface-variant">
+<span class="flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="text-caption">研发编码</span>
+</span>
+<span class="font-mono text-caption text-on-surface font-medium">22.5h</span>
+</div>
+<div class="flex justify-between items-center text-on-surface-variant">
+<span class="flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="text-caption">评审沟通</span>
+</span>
+<span class="font-mono text-caption text-on-surface font-medium">7.0h</span>
+</div>
+<div class="flex justify-between items-center text-on-surface-variant">
+<span class="flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-outline"></span>
+<span class="text-caption">文档规划</span>
+</span>
+<span class="font-mono text-caption text-on-surface font-medium">5.0h</span>
+</div>
+</div>
+</div>
+<!-- Bottom Card: 本周复盘 -->
+<div class="bg-surface border border-outline-variant rounded-xl p-5 shadow-sm flex flex-col space-y-3">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface">本周复盘</span>
+<span class="text-[11px] text-tertiary-container font-mono bg-surface-container-low px-2 py-0.5 rounded">已自动保存</span>
+</div>
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-3 text-body-md text-on-surface whitespace-pre-line leading-relaxed font-body-md select-text">1. 核心进展：完成 LifeOS 理财与学习详情页设计对齐与接口联调。
+2. 待优化项：看板卡片筛选响应速度需进一步优化。
+3. 下周重点：推进工作模块拖拽排序与本地数据同步。</div>
+<div class="flex items-center justify-between pt-1">
+<span class="text-[11px] text-on-surface-variant font-mono">字数 86 字</span>
+<button class="bg-surface text-on-surface border border-outline-variant hover:bg-surface-container px-3 py-1.5 rounded-lg text-caption-medium font-caption-medium transition-colors shadow-sm">保存复盘</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer -->
+<footer class="mt-auto pt-12 pb-6 flex items-center justify-between text-caption text-on-surface-variant border-t border-outline-variant mt-16">
+<span>LifeOS v1.1 · 数据最后同步于 22:18</span>
+<a class="text-primary hover:underline transition-all" href="#">查看更新日志</a>
+</footer>
+</main>
+</div>
+</body></html>

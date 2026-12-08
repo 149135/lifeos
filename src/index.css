@@ -1,0 +1,117 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+ * LifeOS Design Tokens — Extracted 1:1 from DESIGN.md & V2.0 Dark Variant
+ * ============================================================================ */
+:root {
+  --color-canvas: #F7F8FA;
+  --color-surface: #FFFFFF;
+  --color-sidebar: #F0F3FF;
+  --color-topbar: #F7F8FA;
+  --color-subtle: #F3F4F6;
+  --color-track: #EEEDF8;
+  --color-insight-bg: #F0F3FF;
+  --color-insight-border: #DDE1FF;
+
+  --color-border: #E5E7EB;
+  --color-border-dashed: #C4C5D6;
+
+  --color-text-primary: #1F2937;
+  --color-text-secondary: #6B7280;
+
+  --color-primary: #3B5BDB;
+  --color-brand: #3B5BDB;
+  --color-primary-deep: #1A40C2;
+  --color-primary-soft: rgba(59, 91, 219, 0.08);
+  --color-primary-tint: #DDE1FF;
+  --color-primary-tint-text: #001355;
+
+  /* Five Domain Module Accents */
+  --color-life: #12B886;
+  --color-work: #3B5BDB;
+  --color-study: #7950F2;
+  --color-skill: #F76707;
+  --color-finance: #FAB005;
+
+  /* Status Tokens */
+  --color-success: #12B886;
+  --color-warning: #F59F00;
+  --color-danger: #E03131;
+  --color-danger-bg: #FFDAD6;
+  --color-danger-text: #93000A;
+
+  --shadow-card: 0 1px 2px rgba(31, 41, 55, 0.04);
+  --shadow-popover: 0 8px 24px rgba(31, 41, 55, 0.10);
+}
+
+.dark {
+  --color-canvas: #0F1115;
+  --color-surface: #171A21;
+  --color-sidebar: #13161C;
+  --color-topbar: #13161C;
+  --color-subtle: #1E222B;
+  --color-track: #262A33;
+  --color-insight-bg: #1A2033;
+  --color-insight-border: #2D3A5E;
+
+  --color-border: #262A33;
+  --color-border-dashed: #2C313D;
+
+  --color-text-primary: #E6E8EB;
+  --color-text-secondary: #8B919C;
+
+  --color-primary: #5C7CFA;
+  --color-brand: #5C7CFA;
+  --color-primary-deep: #91A7FF;
+  --color-primary-soft: rgba(92, 124, 250, 0.14);
+  --color-primary-tint: rgba(92, 124, 250, 0.18);
+  --color-primary-tint-text: #91A7FF;
+
+  /* Brightened Five Domain Module Accents for Dark Surface Contrast */
+  --color-life: #20C997;
+  --color-work: #5C7CFA;
+  --color-study: #9775FA;
+  --color-skill: #FF922B;
+  --color-finance: #FCC419;
+
+  /* Status Tokens (Dark) */
+  --color-success: #20C997;
+  --color-warning: #FCC419;
+  --color-danger: #FA5252;
+  --color-danger-bg: rgba(250, 82, 82, 0.16);
+  --color-danger-text: #FF8787;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+@layer base {
+  html {
+    font-family: 'Noto Sans SC', 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--color-canvas);
+    color: var(--color-text-primary);
+  }
+
+  .tabular-num {
+    font-family: 'Inter', 'Noto Sans SC', sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Subtle minimalist scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-dashed);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-secondary);
+}

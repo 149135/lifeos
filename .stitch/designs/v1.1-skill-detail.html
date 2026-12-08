@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LifeOS - V1.1 能力详情页</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans,+sans-serif:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary-fixed": "#dde1ff",
+            "on-error": "#ffffff",
+            "inverse-on-surface": "#ebf1ff",
+            "surface": "#f9f9ff",
+            "primary-fixed-dim": "#b8c3ff",
+            "surface-container": "#e7eefe",
+            "on-primary": "#ffffff",
+            "on-error-container": "#93000a",
+            "tertiary-fixed": "#70fbc4",
+            "surface-dim": "#d3daea",
+            "on-surface-variant": "#444654",
+            "on-tertiary-fixed-variant": "#005139",
+            "tertiary-fixed-dim": "#50dea9",
+            "on-secondary-fixed": "#151c27",
+            "surface-container-low": "#f0f3ff",
+            "error": "#ba1a1a",
+            "on-background": "#151c27",
+            "on-secondary-fixed-variant": "#404754",
+            "outline-variant": "#c4c5d6",
+            "on-surface": "#151c27",
+            "on-primary-container": "#e2e5ff",
+            "surface-container-high": "#e2e8f8",
+            "on-secondary": "#ffffff",
+            "outline": "#747686",
+            "background": "#f9f9ff",
+            "primary-container": "#3b5bdb",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed": "#002115",
+            "secondary-fixed": "#dce2f3",
+            "secondary": "#585f6c",
+            "surface-variant": "#dce2f3",
+            "inverse-surface": "#2a313d",
+            "inverse-primary": "#b8c3ff",
+            "on-tertiary": "#ffffff",
+            "surface-container-highest": "#dce2f3",
+            "on-primary-fixed-variant": "#0736ba",
+            "tertiary": "#005b40",
+            "on-secondary-container": "#5e6572",
+            "secondary-fixed-dim": "#c0c7d6",
+            "primary": "#1a40c2",
+            "on-tertiary-container": "#76ffc8",
+            "secondary-container": "#dce2f3",
+            "surface-bright": "#f9f9ff",
+            "surface-container-lowest": "#ffffff",
+            "surface-tint": "#3052d2",
+            "tertiary-container": "#007654",
+            "on-primary-fixed": "#001355"
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+          spacing: {
+            "gutter": "1.5rem",
+            "margin": "2rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem"
+          },
+          fontFamily: {
+            "caption": ["\"Inter, Noto Sans, sans-serif\""],
+            "headline-lg": ["\"Noto Sans, sans-serif\""],
+            "body-md": ["\"Noto Sans, sans-serif\""],
+            "caption-medium": ["\"Inter, Noto Sans, sans-serif\""],
+            "headline-sm": ["\"Noto Sans, sans-serif\""],
+            "body-md-medium": ["\"Noto Sans, sans-serif\""],
+            "headline-md": ["\"Noto Sans, sans-serif\""]
+          },
+          fontSize: {
+            "caption": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "caption-medium": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "body-md-medium": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-on-surface font-body-md antialiased min-h-full flex flex-col selection:bg-primary-container selection:text-on-primary">
+<!-- TopAppBar -->
+<header class="sticky top-0 w-full z-40 bg-surface shadow-sm border-b border-outline-variant">
+<div class="flex justify-between items-center w-full px-margin h-16 max-w-[1440px] mx-auto">
+<!-- Left: Logo, Version Badge, Divider, Greeting -->
+<div class="flex items-center space-x-4">
+<div class="flex items-center space-x-2">
+<span class="text-[#1F2937] font-bold text-xl tracking-tight">LifeOS</span>
+<span class="bg-primary-container text-on-primary text-[10px] font-bold px-2 py-0.5 rounded-full">v1.1</span>
+</div>
+<div class="h-5 w-[1px] bg-outline-variant"></div>
+<div class="flex flex-col text-xs">
+<span class="font-bold text-on-surface">晚上好，Alex</span>
+<span class="text-on-surface-variant scale-95 origin-left">2026年12月8日 星期二</span>
+</div>
+</div>
+<!-- Center: Global Search Bar -->
+<div class="flex-1 max-w-md mx-8 hidden md:block">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-outline text-lg">search</span>
+<input class="w-full h-10 pl-10 pr-14 bg-surface-container-low border border-outline-variant rounded-lg text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary transition-all" placeholder="搜索记录、任务、笔记…" type="text"/>
+<div class="absolute right-3 flex items-center space-x-0.5 bg-surface-container px-1.5 py-0.5 rounded text-[10px] font-mono text-on-surface-variant border border-outline-variant/50">
+<span>⌘</span><span>K</span>
+</div>
+</div>
+</div>
+<!-- Right: Actions, Notifications, Theme, Avatar -->
+<div class="flex items-center space-x-3">
+<!-- Quick Record Button -->
+<div class="relative group">
+<button class="flex items-center space-x-1.5 bg-primary-container text-on-primary px-3.5 py-2 rounded-lg font-body-md-medium hover:opacity-95 transition-all shadow-sm">
+<span class="material-symbols-outlined text-base">add</span>
+<span>快速记录</span>
+<span class="material-symbols-outlined text-sm opacity-80">expand_more</span>
+</button>
+</div>
+<!-- Notification Bell -->
+<button aria-label="通知" class="relative p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined text-xl">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<!-- Theme Toggle -->
+<button aria-label="主题切换" class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined text-xl">dark_mode</span>
+</button>
+<!-- User Avatar -->
+<div class="w-9 h-9 rounded-full overflow-hidden border border-outline-variant cursor-pointer">
+<img class="w-full h-full object-cover" data-alt="A professional portrait photo of a young male software architect with neat dark hair, wearing a minimalist navy blue crewneck sweater, set against a soft neutral blurred background with studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqijMZKI-PJRzXG-KHauekq661gl-i9VIWgB2Zg2k-z-rQjW82I9G9oOQD1TL6pDmKxKm1B9bISDObr4aLAEsn05HEE2vcsYDVK0lYVfhiW68KZEA0Pj-I5sxLHVUVsc9t6Zw_HlnLfdd1id3ChTprZrJvOYGQMv4ars_8xz0hljIELrRR4EAv4NnwIW5yHjF98WNIp_nOsD6Wme0mEKad140iQIY09jlxOR3UbrZ7K6AF6IMOACMgHhjaAP57"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Layout Container -->
+<div class="flex flex-1 max-w-[1440px] w-full mx-auto relative">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 bottom-0 w-[240px] z-30 bg-surface-container-low border-r border-outline-variant flex flex-col justify-between p-space-md h-[calc(100vh-4rem)] hidden md:flex">
+<!-- Top Workspace & Nav Links -->
+<div class="flex flex-col space-y-6">
+<!-- User Profile Card -->
+<div class="flex items-center space-x-3 p-2 bg-surface rounded-lg border border-outline-variant/60 shadow-sm">
+<div class="w-9 h-9 rounded-full overflow-hidden shrink-0 border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="A professional portrait photo of Alex Morgan in a bright minimalist home office workspace, high fidelity digital avatar, clean lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDtvQ9Z16P89Fgy_1Fu6p9UGJdOEPJC1icNtQbGbssf7WsgXT8qZ8ejemky1CjoNQ3AlBCAIDD_c71fX8C7tE1RnDusihVbC0ZzuyfUHRQ9VwiDW960-ABDESAAUXM2ZjnBq0nkoWuYgRMIwFak0z9ThVzAF8f6wVLrRWR50ZVOt8hWGTSDk199yjnLvd-8E0DnQlRfrN0brGfqDc4dVyPiRvCZGaDYjXMAXhPPh-4YK67uDvqZxpGzlq5sT2p-"/>
+</div>
+<div class="flex flex-col overflow-hidden">
+<span class="text-body-md-medium text-on-surface truncate">Alex Morgan</span>
+<span class="text-caption text-on-surface-variant truncate">Personal Workspace</span>
+</div>
+</div>
+<!-- Main Navigation -->
+<nav class="flex flex-col space-y-1">
+<a class="flex items-center space-x-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined text-xl">dashboard</span>
+<span class="font-body-md">总览</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined text-xl">account_balance</span>
+<span class="font-body-md">生活</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined text-xl">pie_chart</span>
+<span class="font-body-md">工作</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined text-xl">receipt_long</span>
+<span class="font-body-md">学习</span>
+</a>
+<!-- Active Item: 能力 (Fixed Style: #E2E8F8 background, #1A40C2 icon/text) -->
+<a class="flex items-center space-x-3 px-3 py-2 bg-[#E2E8F8] text-[#1A40C2] font-body-md-medium rounded-lg" href="#">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">track_changes</span>
+<span class="font-body-md-medium">能力</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined text-xl">savings</span>
+<span class="font-body-md">理财</span>
+</a>
+</nav>
+<!-- Section Group: 记录 -->
+<div class="flex flex-col space-y-1 pt-2 border-t border-outline-variant/60">
+<span class="px-3 py-1 text-caption text-outline font-bold tracking-wider">记录</span>
+<a class="flex items-center space-x-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined text-xl">edit_note</span>
+<span class="font-body-md">日记随笔</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined text-xl">flag</span>
+<span class="font-body-md">目标计划</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined text-xl">task_alt</span>
+<span class="font-body-md">习惯打卡</span>
+</a>
+</div>
+</div>
+<!-- Footer Nav: Settings & Changelog -->
+<div class="flex flex-col space-y-1 pt-2 border-t border-outline-variant/60 pb-4">
+<a class="flex items-center space-x-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined text-xl">settings</span>
+<span class="font-body-md">设置</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors" href="#">
+<div class="flex items-center space-x-3">
+<span class="material-symbols-outlined text-xl">help</span>
+<span class="font-body-md">更新日志</span>
+</div>
+<span class="w-2 h-2 bg-error rounded-full"></span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 md:ml-[240px] px-margin py-8 flex flex-col space-y-8 max-w-[1200px] mx-auto">
+<!-- Page Header Row -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start space-x-3">
+<div class="w-3 h-3 rounded-full bg-[#F76707] mt-2.5"></div>
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface flex items-center space-x-3">
+<span>能力详情</span>
+</h1>
+<p class="text-on-surface-variant text-body-md mt-1">六维能力对比评估、技能等级树、证书徽章与成长里程碑</p>
+</div>
+</div>
+<div>
+<button class="flex items-center space-x-1.5 bg-primary-container text-on-primary px-4 py-2.5 rounded-lg font-body-md-medium hover:opacity-95 transition-all shadow-sm">
+<span class="material-symbols-outlined text-base">add</span>
+<span>记录练习</span>
+</button>
+</div>
+</div>
+<!-- First Row: 6 + 6 Dual Column Cards -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Left Card: Radar Chart (6 cols) -->
+<div class="lg:col-span-6 bg-surface-container-lowest rounded-xl border border-outline-variant p-6 flex flex-col justify-between shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<!-- Card Header -->
+<div class="flex items-center justify-between mb-6">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">六维能力雷达图</h2>
+<p class="text-caption text-on-surface-variant mt-0.5">本月 vs 上季度双层能力对比评估</p>
+</div>
+<div class="flex items-center space-x-3 text-caption">
+<div class="flex items-center space-x-1">
+<span class="w-3 h-0.5 bg-[#F76707]"></span>
+<span class="text-on-surface font-medium">本月</span>
+</div>
+<div class="flex items-center space-x-1">
+<span class="w-3 h-0.5 border-t border-dashed border-outline"></span>
+<span class="text-on-surface-variant">上季度</span>
+</div>
+</div>
+</div>
+<!-- Radar Chart SVG Graphic (Fixed viewBox and overflow for zero clipping) -->
+<div class="relative flex items-center justify-center py-4">
+<svg class="w-full max-w-[340px] h-auto overflow-visible" viewbox="-60 -40 520 400">
+<!-- Grid polygons -->
+<polygon fill="none" points="200,40 325,112 325,257 200,330 75,257 75,112" stroke="#e5e7eb" stroke-width="1"></polygon>
+<polygon fill="none" points="200,72 294,126 294,235 200,289 106,235 106,126" stroke="#e5e7eb" stroke-width="1"></polygon>
+<polygon fill="none" points="200,105 262,140 262,212 200,248 138,212 138,140" stroke="#e5e7eb" stroke-width="1"></polygon>
+<polygon fill="none" points="200,137 231,154 231,190 200,207 169,190 169,154" stroke="#e5e7eb" stroke-width="1"></polygon>
+<!-- Axis lines -->
+<line stroke="#e5e7eb" stroke-width="1" x1="200" x2="200" y1="187" y2="40"></line>
+<line stroke="#e5e7eb" stroke-width="1" x1="200" x2="325" y1="187" y2="112"></line>
+<line stroke="#e5e7eb" stroke-width="1" x1="200" x2="325" y1="187" y2="257"></line>
+<line stroke="#e5e7eb" stroke-width="1" x1="200" x2="200" y1="187" y2="330"></line>
+<line stroke="#e5e7eb" stroke-width="1" x1="200" x2="75" y1="187" y2="257"></line>
+<line stroke="#e5e7eb" stroke-width="1" x1="200" x2="75" y1="187" y2="112"></line>
+<!-- Previous Quarter Polygon (Gray Dashed) -->
+<polygon fill="#585f6c" fill-opacity="0.08" points="200,65 280,130 270,225 200,270 115,220 120,135" stroke="#585f6c" stroke-dasharray="4 4" stroke-width="1.5"></polygon>
+<!-- Current Month Polygon (Vibrant Orange Fill & Border) -->
+<polygon fill="#F76707" fill-opacity="0.18" points="200,50 310,120 300,240 200,295 100,230 110,125" stroke="#F76707" stroke-width="2.5"></polygon>
+<!-- Vertex Dots (Current Month) -->
+<circle cx="200" cy="50" fill="#F76707" r="4"></circle>
+<circle cx="310" cy="120" fill="#F76707" r="4"></circle>
+<circle cx="300" cy="240" fill="#F76707" r="4"></circle>
+<circle cx="200" cy="295" fill="#F76707" r="4"></circle>
+<circle cx="100" cy="230" fill="#F76707" r="4"></circle>
+<circle cx="110" cy="125" fill="#F76707" r="4"></circle>
+<!-- Labels -->
+<text class="text-[12px] font-medium" fill="#151c27" text-anchor="middle" x="200" y="20">专业技能 92</text>
+<text class="text-[12px] font-medium" fill="#151c27" text-anchor="start" x="340" y="112">沟通表达 82</text>
+<text class="text-[12px] font-medium" fill="#151c27" text-anchor="start" x="340" y="265">英语 86</text>
+<text class="text-[12px] font-medium" fill="#151c27" text-anchor="middle" x="200" y="360">写作 78</text>
+<text class="text-[12px] font-medium" fill="#151c27" text-anchor="end" x="60" y="265">健康 85</text>
+<text class="text-[12px] font-medium" fill="#151c27" text-anchor="end" x="60" y="112">领导力 84</text>
+</svg>
+</div>
+<!-- Bottom 3 Compact Stat Cards -->
+<div class="grid grid-cols-3 gap-3 pt-4 border-t border-outline-variant/60 mt-4">
+<div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant/40 text-center">
+<span class="text-caption text-on-surface-variant block">综合评分</span>
+<span class="font-headline-sm text-headline-sm text-on-surface mt-0.5 block">87.8</span>
+<span class="text-[10px] text-tertiary-container font-bold bg-tertiary/10 px-1.5 py-0.5 rounded-full inline-block mt-1">↑ 4.2%</span>
+</div>
+<div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant/40 text-center">
+<span class="text-caption text-on-surface-variant block">最强能力</span>
+<span class="font-headline-sm text-headline-sm text-[#F76707] mt-0.5 block">系统架构</span>
+<span class="text-[10px] text-on-surface-variant block mt-1">Lv.5 (92%)</span>
+</div>
+<div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant/40 text-center">
+<span class="text-caption text-on-surface-variant block">成长最快</span>
+<span class="font-headline-sm text-headline-sm text-primary mt-0.5 block">商务英语</span>
+<span class="text-[10px] text-primary font-bold bg-primary-fixed/50 px-1.5 py-0.5 rounded-full inline-block mt-1">Lv.4 (+12%)</span>
+</div>
+</div>
+</div>
+<!-- Right Card: Skill Tree & Level Progress (6 cols) -->
+<div class="lg:col-span-6 bg-surface-container-lowest rounded-xl border border-outline-variant p-6 flex flex-col justify-between shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<!-- Card Header -->
+<div class="flex items-center justify-between mb-4">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">技能树与等级进度</h2>
+<p class="text-caption text-on-surface-variant mt-0.5">核心专业与软技能成长实时看板</p>
+</div>
+<div class="flex items-center space-x-1.5">
+<button class="px-2.5 py-1 bg-primary-container text-on-primary rounded text-caption font-medium">全部</button>
+<button class="px-2.5 py-1 bg-surface-container-low border border-outline-variant rounded text-caption text-on-surface-variant hover:text-on-surface">技术</button>
+<button class="px-2.5 py-1 bg-surface-container-low border border-outline-variant rounded text-caption text-on-surface-variant hover:text-on-surface">语言</button>
+<button class="px-2.5 py-1 bg-surface-container-low border border-outline-variant rounded text-caption text-on-surface-variant hover:text-on-surface">软技能</button>
+</div>
+</div>
+<!-- 7 Skill Progress Rows (Updated with #F76707 and #FFA94D) -->
+<div class="flex flex-col space-y-3.5 my-2">
+<!-- Skill 1 -->
+<div class="flex flex-col space-y-1.5">
+<div class="flex items-center justify-between text-body-md">
+<div class="flex items-center space-x-2">
+<span class="font-body-md-medium text-on-surface">系统架构与分布式设计</span>
+<span class="bg-primary-fixed text-on-primary-fixed text-[10px] font-bold px-1.5 py-0.5 rounded">Lv5</span>
+</div>
+<div class="flex items-center space-x-2 text-caption text-on-surface-variant">
+<span class="text-on-surface font-medium">92%</span>
+<span>·</span>
+<span>今天 14:20</span>
+</div>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-[#F76707] h-full rounded-full" style="width: 92%;"></div>
+</div>
+</div>
+<!-- Skill 2 -->
+<div class="flex flex-col space-y-1.5">
+<div class="flex items-center justify-between text-body-md">
+<div class="flex items-center space-x-2">
+<span class="font-body-md-medium text-on-surface">TypeScript &amp; React 工程化</span>
+<span class="bg-primary-fixed text-on-primary-fixed text-[10px] font-bold px-1.5 py-0.5 rounded">Lv4</span>
+</div>
+<div class="flex items-center space-x-2 text-caption text-on-surface-variant">
+<span class="text-on-surface font-medium">86%</span>
+<span>·</span>
+<span>昨天 21:00</span>
+</div>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-[#F76707] h-full rounded-full" style="width: 86%;"></div>
+</div>
+</div>
+<!-- Skill 3 -->
+<div class="flex flex-col space-y-1.5">
+<div class="flex items-center justify-between text-body-md">
+<div class="flex items-center space-x-2">
+<span class="font-body-md-medium text-on-surface">商务英语听读与表达</span>
+<span class="bg-primary-fixed text-on-primary-fixed text-[10px] font-bold px-1.5 py-0.5 rounded">Lv4</span>
+</div>
+<div class="flex items-center space-x-2 text-caption text-on-surface-variant">
+<span class="text-on-surface font-medium">82%</span>
+<span>·</span>
+<span>今天 08:30</span>
+</div>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-[#F76707] h-full rounded-full" style="width: 82%;"></div>
+</div>
+</div>
+<!-- Skill 4 -->
+<div class="flex flex-col space-y-1.5">
+<div class="flex items-center justify-between text-body-md">
+<div class="flex items-center space-x-2">
+<span class="font-body-md-medium text-on-surface">跨团队沟通与项目推进</span>
+<span class="bg-primary-fixed text-on-primary-fixed text-[10px] font-bold px-1.5 py-0.5 rounded">Lv4</span>
+</div>
+<div class="flex items-center space-x-2 text-caption text-on-surface-variant">
+<span class="text-on-surface font-medium">78%</span>
+<span>·</span>
+<span>12月6日</span>
+</div>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-[#F76707] h-full rounded-full" style="width: 78%;"></div>
+</div>
+</div>
+<!-- Skill 5 -->
+<div class="flex flex-col space-y-1.5">
+<div class="flex items-center justify-between text-body-md">
+<div class="flex items-center space-x-2">
+<span class="font-body-md-medium text-on-surface">技术写作与知识沉淀</span>
+<span class="bg-surface-container-high text-on-surface-variant text-[10px] font-bold px-1.5 py-0.5 rounded">Lv3</span>
+</div>
+<div class="flex items-center space-x-2 text-caption text-on-surface-variant">
+<span class="text-on-surface font-medium">68%</span>
+<span>·</span>
+<span>12月5日</span>
+</div>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-[#FFA94D] h-full rounded-full" style="width: 68%;"></div>
+</div>
+</div>
+<!-- Skill 6 -->
+<div class="flex flex-col space-y-1.5">
+<div class="flex items-center justify-between text-body-md">
+<div class="flex items-center space-x-2">
+<span class="font-body-md-medium text-on-surface">团队管理与产品思维</span>
+<span class="bg-surface-container-high text-on-surface-variant text-[10px] font-bold px-1.5 py-0.5 rounded">Lv3</span>
+</div>
+<div class="flex items-center space-x-2 text-caption text-on-surface-variant">
+<span class="text-on-surface font-medium">64%</span>
+<span>·</span>
+<span>12月3日</span>
+</div>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-[#FFA94D] h-full rounded-full" style="width: 64%;"></div>
+</div>
+</div>
+<!-- Skill 7 -->
+<div class="flex flex-col space-y-1.5">
+<div class="flex items-center justify-between text-body-md">
+<div class="flex items-center space-x-2">
+<span class="font-body-md-medium text-on-surface">AI Agent 工作流编排</span>
+<span class="bg-surface-container-high text-on-surface-variant text-[10px] font-bold px-1.5 py-0.5 rounded">Lv2</span>
+</div>
+<div class="flex items-center space-x-2 text-caption text-on-surface-variant">
+<span class="text-on-surface font-medium">45%</span>
+<span>·</span>
+<span>今天 11:10</span>
+</div>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-[#FFA94D] h-full rounded-full" style="width: 45%;"></div>
+</div>
+</div>
+</div>
+<!-- Footer hint -->
+<div class="pt-3 border-t border-outline-variant/60 flex justify-between items-center text-caption text-on-surface-variant">
+<span>总计 24 项追踪技能</span>
+<a class="text-primary hover:underline font-medium" href="#">管理全部技能 →</a>
+</div>
+</div>
+</div>
+<!-- Second Row: 6 + 6 Dual Column Cards -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Left Card: Certificates & Badge Wall (6 cols) -->
+<div class="lg:col-span-6 bg-surface-container-lowest rounded-xl border border-outline-variant p-6 flex flex-col justify-between shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<!-- Card Header -->
+<div class="flex items-center justify-between mb-5">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">证书与成就徽章墙</h2>
+<p class="text-caption text-on-surface-variant mt-0.5">已获得 8 项核心认证与里程碑徽章</p>
+</div>
+<button class="flex items-center space-x-1 px-3 py-1.5 bg-surface-container-low border border-outline-variant rounded-lg text-caption font-medium text-on-surface hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-sm">add</span>
+<span>添加证书</span>
+</button>
+</div>
+<!-- 2x3 Badge Wall Grid -->
+<div class="grid grid-cols-2 gap-3.5 my-2">
+<!-- Badge 1 -->
+<div class="flex items-center space-x-3 p-3 bg-surface-container-low rounded-lg border border-outline-variant/50 hover:border-primary/50 transition-all cursor-pointer group">
+<div class="w-10 h-10 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-xl">workspace_premium</span>
+</div>
+<div class="flex flex-col overflow-hidden">
+<span class="font-body-md-medium text-on-surface truncate group-hover:text-primary transition-colors">AWS认证架构师</span>
+<span class="text-caption text-on-surface-variant">2023.09 获得</span>
+</div>
+</div>
+<!-- Badge 2 -->
+<div class="flex items-center space-x-3 p-3 bg-surface-container-low rounded-lg border border-outline-variant/50 hover:border-primary/50 transition-all cursor-pointer group">
+<div class="w-10 h-10 rounded-lg bg-[#F76707] text-white flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-xl">language</span>
+</div>
+<div class="flex flex-col overflow-hidden">
+<span class="font-body-md-medium text-on-surface truncate group-hover:text-primary transition-colors">雅思 7.5 高分</span>
+<span class="text-caption text-on-surface-variant">2024.05 获得</span>
+</div>
+</div>
+<!-- Badge 3 -->
+<div class="flex items-center space-x-3 p-3 bg-surface-container-low rounded-lg border border-outline-variant/50 hover:border-primary/50 transition-all cursor-pointer group">
+<div class="w-10 h-10 rounded-lg bg-tertiary-container text-on-tertiary-container flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-xl">local_fire_department</span>
+</div>
+<div class="flex flex-col overflow-hidden">
+<span class="font-body-md-medium text-on-surface truncate group-hover:text-primary transition-colors">连续100天精进</span>
+<span class="text-caption text-on-surface-variant">2024.11 达成</span>
+</div>
+</div>
+<!-- Badge 4 -->
+<div class="flex items-center space-x-3 p-3 bg-surface-container-low rounded-lg border border-outline-variant/50 hover:border-primary/50 transition-all cursor-pointer group">
+<div class="w-10 h-10 rounded-lg bg-secondary text-on-secondary flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-xl">school</span>
+</div>
+<div class="flex flex-col overflow-hidden">
+<span class="font-body-md-medium text-on-surface truncate group-hover:text-primary transition-colors">极客时间结业</span>
+<span class="text-caption text-on-surface-variant">2023.12 认证</span>
+</div>
+</div>
+<!-- Badge 5 -->
+<div class="flex items-center space-x-3 p-3 bg-surface-container-low rounded-lg border border-outline-variant/50 hover:border-primary/50 transition-all cursor-pointer group">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed-dim text-on-primary-fixed flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-xl">menu_book</span>
+</div>
+<div class="flex flex-col overflow-hidden">
+<span class="font-body-md-medium text-on-surface truncate group-hover:text-primary transition-colors">20篇深度专栏</span>
+<span class="text-caption text-on-surface-variant">技术写作成就</span>
+</div>
+</div>
+<!-- Badge 6 -->
+<div class="flex items-center space-x-3 p-3 bg-surface-container-low rounded-lg border border-outline-variant/50 hover:border-primary/50 transition-all cursor-pointer group">
+<div class="w-10 h-10 rounded-lg bg-tertiary text-on-tertiary flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-xl">directions_run</span>
+</div>
+<div class="flex flex-col overflow-hidden">
+<span class="font-body-md-medium text-on-surface truncate group-hover:text-primary transition-colors">半马完赛 (21km)</span>
+<span class="text-caption text-on-surface-variant">2024.10 完赛</span>
+</div>
+</div>
+</div>
+<!-- Footer status -->
+<div class="pt-3 border-t border-outline-variant/60 flex justify-between items-center text-caption text-on-surface-variant">
+<span>目标达成率 100%</span>
+<a class="text-primary hover:underline font-medium" href="#">查看所有徽章 (8/8) →</a>
+</div>
+</div>
+<!-- Right Card: Capability Growth Timeline (6 cols) -->
+<div class="lg:col-span-6 bg-surface-container-lowest rounded-xl border border-outline-variant p-6 flex flex-col justify-between shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<!-- Card Header -->
+<div class="flex items-center justify-between mb-5">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">能力成长时间线</h2>
+<p class="text-caption text-on-surface-variant mt-0.5">关键突破与等级跃迁记录追踪</p>
+</div>
+<span class="text-caption text-primary font-medium bg-primary-fixed/50 px-2 py-0.5 rounded">实时更新</span>
+</div>
+<!-- Vertical Timeline -->
+<div class="relative pl-6 space-y-6 my-2 before:content-[''] before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-[2px] before:bg-outline-variant">
+<!-- Milestone 1 -->
+<div class="relative flex flex-col space-y-1">
+<span class="absolute -left-[27px] top-1.5 w-3 h-3 rounded-full bg-primary border-2 border-surface-container-lowest"></span>
+<div class="flex items-center justify-between">
+<span class="font-body-md-medium text-on-surface">英语能力正式晋升 Lv4</span>
+<span class="text-caption text-on-surface-variant">12月5日</span>
+</div>
+<p class="text-caption text-on-surface-variant">通过商务会议英文演讲与连续 30 天口语练习考核，综合流利度达 82%。</p>
+</div>
+<!-- Milestone 2 -->
+<div class="relative flex flex-col space-y-1">
+<span class="absolute -left-[27px] top-1.5 w-3 h-3 rounded-full bg-[#F76707] border-2 border-surface-container-lowest"></span>
+<div class="flex items-center justify-between">
+<span class="font-body-md-medium text-on-surface">主导 LifeOS 架构晋升 Lv5</span>
+<span class="text-caption text-on-surface-variant">11月18日</span>
+</div>
+<p class="text-caption text-on-surface-variant">独立重构核心模块，系统并发性能提升 300%，正式达成系统架构大师评级。</p>
+</div>
+<!-- Milestone 3 -->
+<div class="relative flex flex-col space-y-1">
+<span class="absolute -left-[27px] top-1.5 w-3 h-3 rounded-full bg-secondary border-2 border-surface-container-lowest"></span>
+<div class="flex items-center justify-between">
+<span class="font-body-md-medium text-on-surface">AWS 认证架构师专业认证</span>
+<span class="text-caption text-on-surface-variant">09月22日</span>
+</div>
+<p class="text-caption text-on-surface-variant">顺利通过 AWS Solutions Architect Professional 严苛认证考试。</p>
+</div>
+<!-- Milestone 4 -->
+<div class="relative flex flex-col space-y-1">
+<span class="absolute -left-[27px] top-1.5 w-3 h-3 rounded-full bg-outline border-2 border-surface-container-lowest"></span>
+<div class="flex items-center justify-between">
+<span class="font-body-md-medium text-on-surface">60+人技术团队敏捷分享</span>
+<span class="text-caption text-on-surface-variant">06月14日</span>
+</div>
+<p class="text-caption text-on-surface-variant">受邀在公司内部全员技术沙龙进行前端工程化与架构演进主题演讲。</p>
+</div>
+</div>
+<!-- Footer action -->
+<div class="pt-3 border-t border-outline-variant/60 flex justify-between items-center text-caption text-on-surface-variant">
+<span>记录跨度 2026 年度</span>
+<a class="text-primary hover:underline font-medium" href="#">查看全部历史里程碑 →</a>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Footer -->
+<footer class="mt-auto border-t border-outline-variant bg-surface-container-low py-4 px-margin">
+<div class="max-w-[1440px] mx-auto flex flex-col md:flex-row items-center justify-between text-caption text-on-surface-variant">
+<span>LifeOS v1.1 · 数据最后同步于 22:18</span>
+<div class="flex items-center space-x-6 mt-2 md:mt-0">
+<a class="hover:text-primary transition-colors font-medium" href="#">查看更新日志</a>
+</div>
+</div>
+</footer>
+</body></html>

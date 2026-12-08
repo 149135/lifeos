@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<title>LifeOS - V2.0 更新日志</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans,+sans-serif:wght@100..900&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-surface": "#2a313d",
+            "surface-container": "#e7eefe",
+            "surface-dim": "#d3daea",
+            "secondary-fixed-dim": "#c0c7d6",
+            "error-container": "#ffdad6",
+            "outline-variant": "#c4c5d6",
+            "primary-fixed": "#dde1ff",
+            "on-primary-container": "#e2e5ff",
+            "tertiary-container": "#007654",
+            "error": "#ba1a1a",
+            "on-surface": "#151c27",
+            "surface-container-low": "#f0f3ff",
+            "on-tertiary-container": "#76ffc8",
+            "surface-bright": "#f9f9ff",
+            "on-primary-fixed-variant": "#0736ba",
+            "tertiary": "#005b40",
+            "on-error-container": "#93000a",
+            "on-background": "#151c27",
+            "on-tertiary-fixed-variant": "#005139",
+            "primary-fixed-dim": "#b8c3ff",
+            "inverse-on-surface": "#ebf1ff",
+            "primary": "#1a40c2",
+            "on-primary": "#ffffff",
+            "on-error": "#ffffff",
+            "inverse-primary": "#b8c3ff",
+            "on-surface-variant": "#444654",
+            "on-secondary-fixed-variant": "#404754",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed": "#002115",
+            "on-secondary-container": "#5e6572",
+            "on-tertiary": "#ffffff",
+            "secondary-container": "#dce2f3",
+            "primary-container": "#3b5bdb",
+            "outline": "#747686",
+            "secondary-fixed": "#dce2f3",
+            "surface-container-highest": "#dce2f3",
+            "on-primary-fixed": "#001355",
+            "secondary": "#585f6c",
+            "tertiary-fixed-dim": "#50dea9",
+            "on-secondary-fixed": "#151c27",
+            "surface-tint": "#3052d2",
+            "background": "#f9f9ff",
+            "surface-variant": "#dce2f3",
+            "tertiary-fixed": "#70fbc4",
+            "surface-container-high": "#e2e8f8",
+            "surface": "#f9f9ff",
+            "on-secondary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "gutter": "1.5rem",
+            "margin": "2rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "caption-medium": ["\"Inter, Noto Sans, sans-serif\""],
+            "body-md": ["\"Noto Sans, sans-serif\""],
+            "body-md-medium": ["\"Noto Sans, sans-serif\""],
+            "headline-sm": ["\"Noto Sans, sans-serif\""],
+            "headline-lg": ["\"Noto Sans, sans-serif\""],
+            "headline-md": ["\"Noto Sans, sans-serif\""],
+            "caption": ["\"Inter, Noto Sans, sans-serif\""]
+          },
+          "fontSize": {
+            "caption-medium": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-md-medium": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "caption": ["12px", { "lineHeight": "16px", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased min-h-screen flex flex-col selection:bg-primary-fixed">
+<!-- TopAppBar -->
+<header class="docked h-16 w-full bg-surface dark:bg-surface border-b border-outline dark:border-outline flex justify-between items-center px-6 fixed top-0 left-0 z-50">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface dark:text-inverse-on-surface">LifeOS</span>
+<span class="bg-primary-container text-on-primary text-caption-medium font-caption-medium px-2 py-0.5 rounded-full">v2.0</span>
+</div>
+<div class="h-5 w-[1px] bg-outline-variant"></div>
+<div class="flex flex-col">
+<span class="text-caption-medium font-caption-medium text-on-surface">晚上好，Alex</span>
+<span class="text-caption text-on-surface-variant">2026年12月8日 星期二</span>
+</div>
+</div>
+<div class="flex-1 max-w-md mx-8">
+<div class="relative flex items-center">
+<span class="absolute left-3 text-on-surface-variant material-symbols-outlined text-sm">search</span>
+<input class="w-full h-10 bg-surface-container-low border border-outline-variant rounded-lg pl-9 pr-14 text-body-md text-on-surface focus:outline-none focus:border-primary transition-colors" placeholder="搜索记录、任务、笔记…" type="text"/>
+<span class="absolute right-3 text-caption text-on-surface-variant bg-surface-container-high px-1.5 py-0.5 rounded border border-outline-variant font-mono">⌘K</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-2 bg-primary-container text-on-primary px-3.5 h-10 rounded-lg font-body-md-medium hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined text-sm">add</span>
+<span>快速记录</span>
+<span class="material-symbols-outlined text-sm">expand_more</span>
+</button>
+<div class="relative">
+<button class="w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+</div>
+<button class="w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined">dark_mode</span>
+</button>
+<div class="w-9 h-9 rounded-full overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="A professional portrait photograph of a young man with a focused expression, wearing a neutral gray sweater, set against a soft blurred background of a modern minimalist home office with natural window lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3QM_c6nb97_yw3uTOurcLn8-RYiGY6IubSWqV27Nn8rBc-p-TCw98cSlRSzhJJPNWp1abQcxju7E5kAfcnI5WVUa-2DYbaoUDdfg-F3xsvHJiDFRwwI_7IcR88YtwiBCwjmv2LRY150lkMzj6Mv2cXEA6I6XI6EM3J06qHytRbWAvlJKW6V3pzponw9Af_vfNeCVqclyEfPh6WarFSMp-0xst_XeaS8j-JUhclT9Nvqj_Dxq3PnjplWQgU44w"/>
+</div>
+</div>
+</header>
+<div class="flex pt-16 flex-1 w-full max-w-[1440px] mx-auto">
+<!-- SideNavBar -->
+<aside class="fixed top-16 left-0 w-60 h-[calc(100vh-4rem)] border-r border-outline dark:border-outline bg-surface-container-low dark:bg-surface-container-low flex flex-col justify-between h-full p-4 z-40">
+<div class="flex flex-col gap-6">
+<div class="flex items-center gap-3 p-2 rounded-lg bg-surface-container-high">
+<div class="w-10 h-10 rounded-full overflow-hidden border border-outline-variant flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="A professional avatar close-up portrait of Alex Morgan, neutral confident expression, soft indoor lighting, minimalist aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOk4tb5MY7hLL7dET3TvjJziGQ5n5bXBHm0GfyWBBiciD9zoGaeDmjQUe1luBDmg1DkfIbXNVIi2tawLxvC8OHjyh45CF8XrQb0SWsAZN_z8jL4mXtGmkSXAnvVIP0fE7Lz1hZuMc2oU_uBpMmYPIy1jFKIh1J2BJ0n2JcRNtqKDzK_nWkvW0q0yiboeBCqA9LLXgAdghIuMZFJ1BHUfV3YXX1r-xpfx5CdVMopGcM2uSUWVUFDL4a9brbCSO2"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="text-body-md-medium text-on-surface truncate">Alex Morgan</span>
+<span class="text-caption text-on-surface-variant truncate">Personal Workspace</span>
+</div>
+</div>
+<nav class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant rounded-lg hover:bg-surface-container-high hover:text-on-surface transition-all" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-body-md">总览</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant rounded-lg hover:bg-surface-container-high hover:text-on-surface transition-all" href="#">
+<span class="material-symbols-outlined">favorite</span>
+<span class="text-body-md">生活</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant rounded-lg hover:bg-surface-container-high hover:text-on-surface transition-all" href="#">
+<span class="material-symbols-outlined">work</span>
+<span class="text-body-md">工作</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant rounded-lg hover:bg-surface-container-high hover:text-on-surface transition-all" href="#">
+<span class="material-symbols-outlined">school</span>
+<span class="text-body-md">学习</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant rounded-lg hover:bg-surface-container-high hover:text-on-surface transition-all" href="#">
+<span class="material-symbols-outlined">psychology</span>
+<span class="text-body-md">能力</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant rounded-lg hover:bg-surface-container-high hover:text-on-surface transition-all" href="#">
+<span class="material-symbols-outlined">payments</span>
+<span class="text-body-md">理财</span>
+</a>
+</nav>
+<div class="flex flex-col gap-1">
+<span class="px-3 text-caption text-on-surface-variant font-medium">记录</span>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant rounded-lg hover:bg-surface-container-high hover:text-on-surface transition-all" href="#">
+<span class="material-symbols-outlined">book</span>
+<span class="text-body-md">日记随笔</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant rounded-lg hover:bg-surface-container-high hover:text-on-surface transition-all" href="#">
+<span class="material-symbols-outlined">flag</span>
+<span class="text-body-md">目标计划</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant rounded-lg hover:bg-surface-container-high hover:text-on-surface transition-all" href="#">
+<span class="material-symbols-outlined">check_circle</span>
+<span class="text-body-md">习惯打卡</span>
+</a>
+</div>
+</div>
+<div class="flex flex-col gap-1 pt-4 border-t border-outline-variant">
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant rounded-lg hover:bg-surface-container-high hover:text-on-surface transition-all" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-body-md">设置</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 bg-surface-container-high text-primary font-medium rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="text-body-md">更新日志</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-60 flex-1 p-8 flex flex-col gap-8 max-w-[1200px]">
+<!-- Top Banner Card -->
+<section class="bg-white border border-[#DDE1FF] rounded-xl p-6 relative overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-[#3B5BDB]"></div>
+<div class="flex flex-col gap-2 pl-2">
+<div class="flex items-center gap-2">
+<span class="bg-primary-fixed text-on-primary-fixed-variant text-caption-medium font-caption-medium px-2.5 py-0.5 rounded-full">NEW · v2.0 正式版</span>
+</div>
+<h1 class="text-headline-md font-headline-md text-on-surface">LifeOS 2.0 已发布</h1>
+<p class="text-body-md text-on-surface-variant max-w-2xl">全新五大模块深度工作台、智能跨模块联动与极速 ⌘K 指令现已全面上线，助你更从容地掌控生活与成长节奏。</p>
+</div>
+<div class="flex items-center gap-3 flex-shrink-0">
+<button class="bg-[#3B5BDB] text-on-primary px-4 py-2.5 rounded-lg font-body-md-medium hover:opacity-90 transition-opacity">立即体验</button>
+<button class="bg-white border border-[#E5E7EB] text-on-surface px-4 py-2.5 rounded-lg font-body-md-medium hover:bg-surface-container-low transition-colors">稍后再说</button>
+</div>
+</section>
+<!-- Second Row: Timeline & Release Details -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+<!-- Left: Version Timeline (4 cols) -->
+<div class="md:col-span-4 bg-white border border-[#E5E7EB] rounded-xl p-6 flex flex-col gap-6 shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<div class="flex flex-col">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">版本时间线</h2>
+<span class="text-caption text-on-surface-variant">共 3 个正式版本</span>
+</div>
+<div class="relative pl-6 flex flex-col gap-6">
+<div class="absolute left-2.5 top-2 bottom-2 w-[2px] bg-surface-container-highest"></div>
+<!-- v2.0 Node -->
+<div class="relative flex flex-col gap-2 p-4 rounded-xl bg-[#F0F3FF] border border-[#3B5BDB]">
+<span class="absolute -left-[31px] top-4 w-3.5 h-3.5 rounded-full bg-[#3B5BDB] ring-4 ring-white"></span>
+<div class="flex items-center justify-between">
+<span class="text-headline-sm font-headline-sm text-primary">v2.0</span>
+<span class="bg-primary text-on-primary text-caption px-2 py-0.5 rounded-full">当前</span>
+</div>
+<span class="text-caption text-on-surface-variant font-mono">2026年12月08日</span>
+<p class="text-body-md text-on-surface">全新 2.0 深度工作台与跨模块洞察</p>
+</div>
+<!-- v1.1 Node -->
+<div class="relative flex flex-col gap-2 p-4 rounded-xl bg-white border border-[#E5E7EB] hover:border-outline transition-colors">
+<span class="absolute -left-[31px] top-4 w-3.5 h-3.5 rounded-full bg-outline ring-4 ring-white"></span>
+<div class="flex items-center justify-between">
+<span class="text-headline-sm font-headline-sm text-on-surface">v1.1</span>
+</div>
+<span class="text-caption text-on-surface-variant font-mono">2026年11月20日</span>
+<p class="text-body-md text-on-surface-variant">补全生活、工作、学习、能力、理财详情页</p>
+</div>
+<!-- v1.0 Node -->
+<div class="relative flex flex-col gap-2 p-4 rounded-xl bg-white border border-[#E5E7EB] hover:border-outline transition-colors">
+<span class="absolute -left-[31px] top-4 w-3.5 h-3.5 rounded-full bg-outline ring-4 ring-white"></span>
+<div class="flex items-center justify-between">
+<span class="text-headline-sm font-headline-sm text-on-surface">v1.0</span>
+</div>
+<span class="text-caption text-on-surface-variant font-mono">2026年10月15日</span>
+<p class="text-body-md text-on-surface-variant">个人数字化控制台首个正式版发布</p>
+</div>
+</div>
+</div>
+<!-- Right: Current Version Details (8 cols) -->
+<div class="md:col-span-8 bg-white border border-[#E5E7EB] rounded-xl p-6 flex flex-col gap-8 shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<div class="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-[#E5E7EB] gap-2">
+<div class="flex items-center gap-3">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">v2.0 更新详情</h2>
+<span class="bg-primary-fixed text-on-primary-fixed-variant text-caption-medium font-caption-medium px-2.5 py-0.5 rounded-full font-mono">v2.0.0</span>
+</div>
+<span class="text-caption text-on-surface-variant font-mono">发布于 2026年12月08日</span>
+</div>
+<!-- New Features -->
+<div class="flex flex-col gap-4">
+<div class="flex items-center gap-2">
+<span class="text-primary font-bold">✨</span>
+<h3 class="text-body-md-medium text-on-surface">新功能</h3>
+<span class="bg-surface-container-high text-on-surface-variant text-caption px-2 py-0.5 rounded-full">4</span>
+</div>
+<div class="flex flex-col gap-3 pl-6">
+<div class="flex flex-col gap-1">
+<span class="text-body-md-medium text-on-surface">1. 五大模块深度工作台全面打通</span>
+<p class="text-body-md text-on-surface-variant">新增生活、工作、学习、能力、理财详情页，提供看板、热力图、六维雷达图与资产分析。</p>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-body-md-medium text-on-surface">2. 全局 ⌘K 快捷指令面板升级</span>
+<p class="text-body-md text-on-surface-variant">支持跨模块秒搜记录、快速记一笔账、创建待办并一键跳转至任意子页面。</p>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-body-md-medium text-on-surface">3. 跨模块动态聚合引擎</span>
+<p class="text-body-md text-on-surface-variant">习惯打卡、学习时长与收支记录自动汇总至总览 KPI 指标与最近动态时间线。</p>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-body-md-medium text-on-surface">4. 本地优先 JSON 备份与校验恢复</span>
+<p class="text-body-md text-on-surface-variant">支持一键导出完整加密快照并在任意设备无损还原。</p>
+</div>
+</div>
+</div>
+<!-- Optimizations -->
+<div class="flex flex-col gap-4">
+<div class="flex items-center gap-2">
+<span class="text-primary font-bold">⚡</span>
+<h3 class="text-body-md-medium text-on-surface">优化</h3>
+<span class="bg-surface-container-high text-on-surface-variant text-caption px-2 py-0.5 rounded-full">3</span>
+</div>
+<div class="flex flex-col gap-3 pl-6">
+<div class="flex flex-col gap-1">
+<span class="text-body-md-medium text-on-surface">1. 排版与等宽数字精度提升</span>
+<p class="text-body-md text-on-surface-variant">全站统一 Noto Sans SC + Inter 等宽数字对齐，关键指标一目了然。</p>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-body-md-medium text-on-surface">2. SVG 矢量图表渲染提速</span>
+<p class="text-body-md text-on-surface-variant">52 周热力图与双折线图改用轻量矢量绘制，滚动稳定保持 60fps。</p>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-body-md-medium text-on-surface">3. 快捷记录动线精简</span>
+<p class="text-body-md text-on-surface-variant">顶部下拉录入菜单支持键盘直达，高频记录 3 秒内即可完成。</p>
+</div>
+</div>
+</div>
+<!-- Bug Fixes -->
+<div class="flex flex-col gap-4">
+<div class="flex items-center gap-2">
+<span class="text-error font-bold">🐞</span>
+<h3 class="text-body-md-medium text-on-surface">修复</h3>
+<span class="bg-surface-container-high text-on-surface-variant text-caption px-2 py-0.5 rounded-full">3</span>
+</div>
+<div class="flex flex-col gap-3 pl-6">
+<div class="flex flex-col gap-1">
+<span class="text-body-md-medium text-on-surface">1. 修复主题切换初始加载闪烁</span>
+<p class="text-body-md text-on-surface-variant">解决冷启动读取本地主题偏好延迟引发的边框闪动问题。</p>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-body-md-medium text-on-surface">2. 修复理财跨月预算比例偏差</span>
+<p class="text-body-md text-on-surface-variant">修正月末结转时超支预警阈值计算不一致的边界错误。</p>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-body-md-medium text-on-surface">3. 修复看板空子任务进度对齐</span>
+<p class="text-body-md text-on-surface-variant">优化子任务为 0 时的进度条与长标题截断排版。</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Third Row: Roadmap Kanban -->
+<section class="bg-white border border-[#E5E7EB] rounded-xl p-6 flex flex-col gap-6 shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex flex-col">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">路线图 Roadmap</h2>
+<span class="text-caption text-on-surface-variant">公开产品演进计划，持续迭代打磨体验</span>
+</div>
+<button class="bg-white border border-[#E5E7EB] text-on-surface px-4 py-2 rounded-lg font-body-md-medium hover:bg-surface-container-low transition-colors flex items-center gap-2 self-start md:self-auto">
+<span class="material-symbols-outlined text-sm">add</span>
+<span>提交功能建议</span>
+</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Column 1: Planned -->
+<div class="bg-[#F7F8FA] border border-[#E5E7EB] rounded-xl p-4 flex flex-col gap-4">
+<div class="flex items-center justify-between pb-2 border-b border-outline-variant">
+<span class="text-body-md-medium text-on-surface">计划中 (3)</span>
+<span class="material-symbols-outlined text-on-surface-variant text-sm">schedule</span>
+</div>
+<div class="flex flex-col gap-3">
+<div class="bg-white border border-[#E5E7EB] rounded-lg p-3.5 flex flex-col gap-2 shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<span class="bg-surface-container-low text-on-surface-variant text-caption px-2 py-0.5 rounded-full self-start">移动端 · 预计 2027 Q1</span>
+<span class="text-body-md-medium text-on-surface">移动端 PWA 与离线同步支持</span>
+</div>
+<div class="bg-white border border-[#E5E7EB] rounded-lg p-3.5 flex flex-col gap-2 shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<span class="bg-surface-container-low text-on-surface-variant text-caption px-2 py-0.5 rounded-full self-start">数据洞察 · 预计 2027 Q1</span>
+<span class="text-body-md-medium text-on-surface">年度个人数字化复盘报告自动生成</span>
+</div>
+<div class="bg-white border border-[#E5E7EB] rounded-lg p-3.5 flex flex-col gap-2 shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<span class="bg-surface-container-low text-on-surface-variant text-caption px-2 py-0.5 rounded-full self-start">扩展性 · 预计 2027 Q2</span>
+<span class="text-body-md-medium text-on-surface">自定义模块拖拽布局与扩展市场</span>
+</div>
+</div>
+</div>
+<!-- Column 2: In Progress -->
+<div class="bg-[#F7F8FA] border border-[#E5E7EB] rounded-xl p-4 flex flex-col gap-4">
+<div class="flex items-center justify-between pb-2 border-b border-outline-variant">
+<span class="text-body-md-medium text-on-surface">开发中 (3)</span>
+<span class="material-symbols-outlined text-primary text-sm">trending_up</span>
+</div>
+<div class="flex flex-col gap-3">
+<div class="bg-white border border-[#E5E7EB] rounded-lg p-3.5 flex flex-col gap-3 shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<div class="flex items-center justify-between">
+<span class="bg-primary-fixed text-on-primary-fixed-variant text-caption px-2 py-0.5 rounded-full">AI 助理</span>
+<span class="text-caption text-on-surface-variant font-mono">65%</span>
+</div>
+<span class="text-body-md-medium text-on-surface">语音快捷录入与智能分类归档</span>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[65%] rounded-full"></div>
+</div>
+</div>
+<div class="bg-white border border-[#E5E7EB] rounded-lg p-3.5 flex flex-col gap-3 shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<div class="flex items-center justify-between">
+<span class="bg-primary-fixed text-on-primary-fixed-variant text-caption px-2 py-0.5 rounded-full">主题外观</span>
+<span class="text-caption text-on-surface-variant font-mono">80%</span>
+</div>
+<span class="text-body-md-medium text-on-surface">暗色护眼模式 Dark Theme 全量适配</span>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[80%] rounded-full"></div>
+</div>
+</div>
+<div class="bg-white border border-[#E5E7EB] rounded-lg p-3.5 flex flex-col gap-3 shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<div class="flex items-center justify-between">
+<span class="bg-primary-fixed text-on-primary-fixed-variant text-caption px-2 py-0.5 rounded-full">日程联动</span>
+<span class="text-caption text-on-surface-variant font-mono">40%</span>
+</div>
+<span class="text-body-md-medium text-on-surface">Google / Apple 日历双向日程同步</span>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[40%] rounded-full"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Column 3: Completed -->
+<div class="bg-[#F7F8FA] border border-[#E5E7EB] rounded-xl p-4 flex flex-col gap-4">
+<div class="flex items-center justify-between pb-2 border-b border-outline-variant">
+<span class="text-body-md-medium text-on-surface">已上线 (3)</span>
+<span class="material-symbols-outlined text-tertiary text-sm">check_circle</span>
+</div>
+<div class="flex flex-col gap-3">
+<div class="bg-white border border-[#E5E7EB] rounded-lg p-3.5 flex flex-col gap-2 shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<span class="bg-surface-container-low text-tertiary text-caption px-2 py-0.5 rounded-full self-start">v2.0 · 已发布 ✓</span>
+<span class="text-body-md-medium text-on-surface">五大核心模块详情页与 SVG 图表体系</span>
+</div>
+<div class="bg-white border border-[#E5E7EB] rounded-lg p-3.5 flex flex-col gap-2 shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<span class="bg-surface-container-low text-tertiary text-caption px-2 py-0.5 rounded-full self-start">v2.0 · 已发布 ✓</span>
+<span class="text-body-md-medium text-on-surface">全局 ⌘K 命令面板与快捷记录菜单</span>
+</div>
+<div class="bg-white border border-[#E5E7EB] rounded-lg p-3.5 flex flex-col gap-2 shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<span class="bg-surface-container-low text-tertiary text-caption px-2 py-0.5 rounded-full self-start">v1.0 · 已发布 ✓</span>
+<span class="text-body-md-medium text-on-surface">LifeOS 统一设计系统与组件规范</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Footer -->
+<footer class="flex items-center justify-between py-4 text-caption text-on-surface-variant border-t border-[#E5E7EB] mt-auto">
+<span>LifeOS v2.0 · 数据最后同步于 22:18</span>
+<a class="hover:text-primary transition-colors" href="#">查看更新日志</a>
+</footer>
+</main>
+</div>
+</body></html>

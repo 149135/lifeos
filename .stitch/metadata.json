@@ -1,0 +1,114 @@
+{
+  "projectId": "2111256704842617136",
+  "title": "个人数字化控制台 LifeOS",
+  "designSystem": {
+    "assetId": "739f68a047e8417cb83f2de0841df04f",
+    "resourceName": "assets/739f68a047e8417cb83f2de0841df04f",
+    "sourceDesignMd": ".stitch/DESIGN.md",
+    "uploadedScreenInstance": {
+      "id": "15194515194592333215",
+      "sourceScreen": "projects/2111256704842617136/screens/15194515194592333215"
+    },
+    "colorMode": "LIGHT",
+    "primaryColor": "#3B5BDB",
+    "backgroundColor": "#F7F8FA",
+    "surfaceColor": "#FFFFFF",
+    "moduleColors": {
+      "life": "#12B886",
+      "work": "#3B5BDB",
+      "study": "#7950F2",
+      "skill": "#F76707",
+      "finance": "#FAB005"
+    },
+    "fonts": [
+      "Noto Sans SC",
+      "Inter"
+    ],
+    "roundness": "ROUND_EIGHT"
+  },
+  "screens": [
+    {
+      "id": "3da189ce0d7f44e0a30b840e67305aa5",
+      "name": "projects/2111256704842617136/screens/3da189ce0d7f44e0a30b840e67305aa5",
+      "title": "V1.0 总览控制台",
+      "deviceType": "DESKTOP",
+      "screenshotFile": "designs/v1-overview-dashboard.png",
+      "htmlFile": "designs/v1-overview-dashboard.html"
+    },
+    {
+      "id": "1923d0af8ac04aa498e3b98a1bcc7ec6",
+      "name": "projects/2111256704842617136/screens/1923d0af8ac04aa498e3b98a1bcc7ec6",
+      "title": "V1.1 理财详情页 (已精修)",
+      "deviceType": "DESKTOP",
+      "designSystem": "assets/739f68a047e8417cb83f2de0841df04f",
+      "screenshotFile": "designs/v1.1-finance-detail.png",
+      "htmlFile": "designs/v1.1-finance-detail.html"
+    },
+    {
+      "id": "ab82e14c337e434990281a8eb9c15ef0",
+      "name": "projects/2111256704842617136/screens/ab82e14c337e434990281a8eb9c15ef0",
+      "title": "V1.1 学习详情页 (已精修)",
+      "deviceType": "DESKTOP",
+      "designSystem": "assets/739f68a047e8417cb83f2de0841df04f",
+      "screenshotFile": "designs/v1.1-study-detail.png",
+      "htmlFile": "designs/v1.1-study-detail.html"
+    },
+    {
+      "id": "bf7fccb2724348a4a8c0737e418cae14",
+      "name": "projects/2111256704842617136/screens/bf7fccb2724348a4a8c0737e418cae14",
+      "title": "V1.1 工作详情页 (已精修)",
+      "deviceType": "DESKTOP",
+      "designSystem": "assets/739f68a047e8417cb83f2de0841df04f",
+      "screenshotFile": "designs/v1.1-work-detail.png",
+      "htmlFile": "designs/v1.1-work-detail.html"
+    },
+    {
+      "id": "b7b053c50e5b47dbb26bb82903c328da",
+      "name": "projects/2111256704842617136/screens/b7b053c50e5b47dbb26bb82903c328da",
+      "title": "V1.1 生活详情页",
+      "deviceType": "DESKTOP",
+      "designSystem": "assets/739f68a047e8417cb83f2de0841df04f",
+      "screenshotFile": "designs/v1.1-life-detail.png",
+      "htmlFile": "designs/v1.1-life-detail.html"
+    },
+    {
+      "id": "8bf6d9de8cc340f49902f16317b19d33",
+      "name": "projects/2111256704842617136/screens/8bf6d9de8cc340f49902f16317b19d33",
+      "title": "V1.1 能力详情页 (已精修)",
+      "deviceType": "DESKTOP",
+      "designSystem": "assets/739f68a047e8417cb83f2de0841df04f",
+      "screenshotFile": "designs/v1.1-skill-detail.png",
+      "htmlFile": "designs/v1.1-skill-detail.html"
+    },
+    {
+      "id": "70e5ef90b73144f3a4b2002899fc583a",
+      "name": "projects/2111256704842617136/screens/70e5ef90b73144f3a4b2002899fc583a",
+      "title": "V2.0 更新日志",
+      "deviceType": "DESKTOP",
+      "designSystem": "assets/739f68a047e8417cb83f2de0841df04f",
+      "screenshotFile": "designs/v2.0-changelog.png",
+      "htmlFile": "designs/v2.0-changelog.html"
+    },
+    {
+      "id": "8759bea62c644f0aaf8a8c56afbe40e7",
+      "name": "projects/2111256704842617136/screens/8759bea62c644f0aaf8a8c56afbe40e7",
+      "title": "V2.0 总览控制台",
+      "sourceScreenId": "3da189ce0d7f44e0a30b840e67305aa5",
+      "deviceType": "DESKTOP",
+      "designSystem": "assets/739f68a047e8417cb83f2de0841df04f",
+      "screenshotFile": "designs/v2.0-overview-dashboard.png",
+      "htmlFile": "designs/v2.0-overview-dashboard.html"
+    },
+    {
+      "id": "d569e1cef65e40eb9d0df66f9597c75e",
+      "name": "projects/2111256704842617136/screens/d569e1cef65e40eb9d0df66f9597c75e",
+      "title": "V2.0 总览控制台 - 深色",
+      "sourceScreenId": "8759bea62c644f0aaf8a8c56afbe40e7",
+      "deviceType": "DESKTOP",
+      "colorMode": "DARK",
+      "designSystem": "assets/739f68a047e8417cb83f2de0841df04f",
+      "screenshotFile": "designs/v2.0-overview-dark.png",
+      "htmlFile": "designs/v2.0-overview-dark.html"
+    }
+  ]
+}

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LifeOS - 生活详情页</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed": "#70fbc4",
+            "secondary-container": "#dce2f3",
+            "error": "#ba1a1a",
+            "surface-container-low": "#f0f3ff",
+            "surface-variant": "#dce2f3",
+            "on-error": "#ffffff",
+            "on-tertiary-container": "#76ffc8",
+            "on-error-container": "#93000a",
+            "primary": "#1a40c2",
+            "error-container": "#ffdad6",
+            "primary-container": "#3b5bdb",
+            "surface-tint": "#3052d2",
+            "inverse-surface": "#2a313d",
+            "background": "#f9f9ff",
+            "tertiary-container": "#007654",
+            "on-tertiary-fixed": "#002115",
+            "on-primary-fixed-variant": "#0736ba",
+            "on-secondary-fixed": "#151c27",
+            "tertiary-fixed-dim": "#50dea9",
+            "on-primary": "#ffffff",
+            "outline": "#747686",
+            "on-primary-fixed": "#001355",
+            "tertiary": "#005b40",
+            "secondary-fixed-dim": "#c0c7d6",
+            "secondary": "#585f6c",
+            "surface-container": "#e7eefe",
+            "on-secondary": "#ffffff",
+            "surface-bright": "#f9f9ff",
+            "primary-fixed-dim": "#b8c3ff",
+            "surface": "#f9f9ff",
+            "on-surface-variant": "#444654",
+            "surface-container-highest": "#dce2f3",
+            "on-tertiary-fixed-variant": "#005139",
+            "on-background": "#151c27",
+            "outline-variant": "#c4c5d6",
+            "on-tertiary": "#ffffff",
+            "surface-dim": "#d3daea",
+            "on-surface": "#151c27",
+            "surface-container-high": "#e2e8f8",
+            "on-secondary-container": "#5e6572",
+            "on-primary-container": "#e2e5ff",
+            "inverse-primary": "#b8c3ff",
+            "secondary-fixed": "#dce2f3",
+            "primary-fixed": "#dde1ff",
+            "on-secondary-fixed-variant": "#404754",
+            "inverse-on-surface": "#ebf1ff",
+            "surface-container-lowest": "#ffffff",
+            "mint": "#12B886",
+            "mint-container": "#E6Fcf5"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem",
+            "margin": "2rem",
+            "gutter": "1.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["\"Noto Sans SC\", sans-serif"],
+            "body-md": ["\"Noto Sans SC\", sans-serif"],
+            "caption-medium": ["\"Inter\", \"Noto Sans SC\", sans-serif"],
+            "headline-md": ["\"Noto Sans SC\", sans-serif"],
+            "headline-lg": ["\"Noto Sans SC\", sans-serif"],
+            "body-md-medium": ["\"Noto Sans SC\", sans-serif"],
+            "caption": ["\"Inter\", \"Noto Sans SC\", sans-serif"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "caption-medium": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "body-md-medium": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "caption": ["12px", { "lineHeight": "16px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Noto Sans SC', sans-serif;
+      background-color: #f9f9ff;
+      color: #151c27;
+      font-feature-settings: "tnum";
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 w-full z-40 bg-surface border-b border-outline-variant shadow-sm">
+<div class="flex justify-between items-center w-full px-margin h-16 max-w-[1440px] mx-auto">
+<div class="flex items-center gap-3">
+<span class="font-headline-md text-headline-md font-bold text-[#1F2937]">LifeOS</span>
+<span class="bg-primary-container text-on-primary-container text-caption-medium px-2 py-0.5 rounded-full font-bold">v1.1</span>
+<div class="h-5 w-[1px] bg-outline-variant mx-1"></div>
+<div class="flex flex-col">
+<span class="text-caption-medium font-medium text-on-surface">晚上好，Alex</span>
+<span class="text-[11px] text-on-surface-variant">2026年12月8日 星期二</span>
+</div>
+</div>
+<div class="flex-1 max-w-md mx-8">
+<div class="relative flex items-center">
+<span class="absolute left-3 material-symbols-outlined text-outline text-lg">search</span>
+<input class="w-full h-10 pl-10 pr-14 bg-[#F3F4F6] border border-outline-variant rounded-lg text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary" placeholder="搜索记录、任务、笔记…" type="text"/>
+<div class="absolute right-2.5 px-1.5 py-0.5 bg-surface border border-outline-variant rounded text-[10px] text-on-surface-variant font-medium">⌘K</div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-1.5 px-3.5 py-2 bg-primary text-on-primary rounded-lg text-body-md-medium hover:bg-primary/90 transition-all">
+<span class="material-symbols-outlined text-lg">add</span>
+<span>快速记录</span>
+<span class="material-symbols-outlined text-sm ml-0.5">expand_more</span>
+</button>
+<button class="relative p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg transition-colors">
+<span class="material-symbols-outlined text-xl">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg transition-colors">
+<span class="material-symbols-outlined text-xl">dark_mode</span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant ml-1">
+<img class="w-full h-full object-cover" data-alt="A professional digital workspace avatar portrait of an Asian male software engineer with short hair, wearing a clean minimal dark gray crewneck sweater, soft studio lighting, neutral warm background, high detail editorial photography style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuABd1vasf1KZcICDHdlLttzzlNoRSUc2IGQrVM-m-xJCf_aj8mNq3h-0Wh6ChxWCMs5WHH01rrRshc-cIH8VQ_4Q7ckDniXeyZntpX87-Syou0PozMQi7Fh3Q7tUz5561kxEgcqawAFk8piWkEZymt4c1DK5AoJEWuCcw3kLY6DCEpAR8owJQ82qb3EhXEMXWoZej_BIzJc_fc_eZjpopE4YcjzCOKGr27Wcv8L1ZaCi1rowq9ZN6g6hquHSdDm"/>
+</div>
+</div>
+</div>
+</header>
+<div class="flex flex-1 max-w-[1440px] w-full mx-auto">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 bottom-0 w-[240px] z-30 bg-surface-container-low border-r border-outline-variant flex flex-col justify-between p-space-md h-[calc(100vh-4rem)] overflow-y-auto">
+<div class="flex flex-col gap-6">
+<div class="flex items-center gap-3 px-2 py-1.5 bg-surface rounded-lg border border-outline-variant/60">
+<div class="w-8 h-8 rounded-full overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="A professional digital workspace avatar portrait of an Asian male software engineer with short hair, wearing a clean minimal dark gray crewneck sweater, soft studio lighting, neutral warm background, high detail editorial photography style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDLNatXMRkjLgCIz272xk7ILkV8Be4ylC4MbAPnabXtRDFMQlVQB2IeCkvzfG3Uw5aXIdHJYIFTiX61mjUVKpkJxgFDmXB80IB9QmoylITG1zObyp4gNwl3JlDWfT6v28bK80E2GX32S-VQAKGC6lguhiq7pyzKVKcdAYQs9tyfO-T4-Wl_1UfsdWIaj9jQdE3AjO5zG2f-CLvbvGe65d2wU1fvmr_KYGM1bNzltSIe6gcSLEgY102gjAvRB5T7"/>
+</div>
+<div class="flex flex-col overflow-hidden">
+<span class="font-body-md-medium text-on-surface truncate">Alex Morgan</span>
+<span class="text-[11px] text-on-surface-variant truncate">Personal Workspace</span>
+</div>
+</div>
+<nav class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors text-body-md" href="#">
+<span class="material-symbols-outlined text-xl">dashboard</span>
+<span>总览</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 bg-surface-container-high text-primary font-body-md-medium rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">spa</span>
+<span>生活</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors text-body-md" href="#">
+<span class="material-symbols-outlined text-xl">work</span>
+<span>工作</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors text-body-md" href="#">
+<span class="material-symbols-outlined text-xl">school</span>
+<span>学习</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors text-body-md" href="#">
+<span class="material-symbols-outlined text-xl">bolt</span>
+<span>能力</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors text-body-md" href="#">
+<span class="material-symbols-outlined text-xl">account_balance</span>
+<span>理财</span>
+</a>
+</nav>
+<div class="flex flex-col gap-1 pt-2 border-t border-outline-variant/40">
+<span class="px-3 text-[11px] font-medium text-outline uppercase tracking-wider mb-1">记录</span>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors text-body-md" href="#">
+<span class="material-symbols-outlined text-xl">book</span>
+<span>日记随笔</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors text-body-md" href="#">
+<span class="material-symbols-outlined text-xl">flag</span>
+<span>目标计划</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors text-body-md" href="#">
+<span class="material-symbols-outlined text-xl">check_circle</span>
+<span>习惯打卡</span>
+</a>
+</div>
+</div>
+<div class="flex flex-col gap-1 pt-2 border-t border-outline-variant">
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors text-body-md" href="#">
+<span class="material-symbols-outlined text-xl">settings</span>
+<span>设置</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors text-body-md" href="#">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-xl">update</span>
+<span>更新日志</span>
+</div>
+<span class="w-2 h-2 bg-error rounded-full"></span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-[240px] flex-1 p-margin flex flex-col gap-6">
+<!-- Page Header -->
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-3">
+<span class="w-3 h-3 rounded-full bg-mint"></span>
+<div>
+<h1 class="font-headline-md text-headline-md text-on-surface">生活详情</h1>
+<p class="text-body-md text-on-surface-variant">今日体征概览、每周习惯打卡、睡眠运动趋势与随笔记录</p>
+</div>
+</div>
+<button class="flex items-center gap-1.5 px-4 py-2 bg-primary text-on-primary rounded-lg text-body-md-medium hover:bg-primary/90 transition-all">
+<span class="material-symbols-outlined text-lg">add</span>
+<span>写日记</span>
+</button>
+</div>
+<!-- Row 1: 4 KPI Cards -->
+<div class="grid grid-cols-4 gap-gutter">
+<!-- 1. 睡眠时长 -->
+<div class="bg-white rounded-xl border border-[#E5E7EB] p-space-lg flex flex-col justify-between shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<div class="flex justify-between items-start">
+<span class="text-body-md text-on-surface-variant">睡眠时长</span>
+<span class="material-symbols-outlined text-mint text-xl">hotel</span>
+</div>
+<div class="my-3">
+<div class="text-headline-lg text-on-surface font-bold">7.5 <span class="text-body-md text-on-surface-variant font-normal">小时</span></div>
+<div class="text-caption text-on-surface-variant mt-1">23:15 入睡 · 06:45 起床 · 深睡 2.2h</div>
+</div>
+</div>
+<!-- 2. 今日步数 -->
+<div class="bg-white rounded-xl border border-[#E5E7EB] p-space-lg flex flex-col justify-between shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<div class="flex justify-between items-start">
+<span class="text-body-md text-on-surface-variant">今日步数</span>
+<span class="material-symbols-outlined text-mint text-xl">directions_walk</span>
+</div>
+<div class="my-3">
+<div class="text-headline-lg text-on-surface font-bold">8,420 <span class="text-body-md text-on-surface-variant font-normal">步</span></div>
+<div class="text-caption text-on-surface-variant mt-1 mb-2">目标 10,000 步 · 已完成 84%</div>
+<div class="w-full bg-[#F3F4F6] h-1.5 rounded-full overflow-hidden">
+<div class="bg-mint h-full rounded-full" style="width: 84%;"></div>
+</div>
+</div>
+</div>
+<!-- 3. 今日饮水 -->
+<div class="bg-white rounded-xl border border-[#E5E7EB] p-space-lg flex flex-col justify-between shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<div class="flex justify-between items-start">
+<span class="text-body-md text-on-surface-variant">今日饮水</span>
+<span class="material-symbols-outlined text-mint text-xl">water_drop</span>
+</div>
+<div class="my-3 flex justify-between items-end">
+<div>
+<div class="text-headline-lg text-on-surface font-bold">1,800 <span class="text-body-md text-on-surface-variant font-normal">ml</span></div>
+<div class="text-caption text-on-surface-variant mt-1">目标 2,000 ml · 6 / 8 杯</div>
+</div>
+<button class="px-2.5 py-1 bg-mint-container text-mint rounded text-caption-medium hover:bg-mint hover:text-white transition-colors">+250ml</button>
+</div>
+</div>
+<!-- 4. 今日心情 -->
+<div class="bg-white rounded-xl border border-[#E5E7EB] p-space-lg flex flex-col justify-between shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<div class="flex justify-between items-start">
+<span class="text-body-md text-on-surface-variant">今日心情</span>
+<span class="material-symbols-outlined text-mint text-xl">mood</span>
+</div>
+<div class="my-3">
+<div class="flex justify-between gap-1 items-center">
+<button class="flex flex-col items-center p-1.5 rounded-lg hover:bg-surface-container text-lg" title="开心">😄</button>
+<button class="flex flex-col items-center p-1.5 rounded-lg bg-mint-container border border-mint/40 text-lg" title="平静">🙂</button>
+<button class="flex flex-col items-center p-1.5 rounded-lg hover:bg-surface-container text-lg" title="一般">😐</button>
+<button class="flex flex-col items-center p-1.5 rounded-lg hover:bg-surface-container text-lg" title="疲惫">😴</button>
+<button class="flex flex-col items-center p-1.5 rounded-lg hover:bg-surface-container text-lg" title="烦躁">😤</button>
+</div>
+<div class="text-caption text-on-surface-variant text-center mt-2">当前状态：平静</div>
+</div>
+</div>
+</div>
+<!-- Row 2: Habit Table & Sleep/Workout Chart (6 + 6 Columns) -->
+<div class="grid grid-cols-12 gap-gutter">
+<!-- Left: Habit Table (6 cols) -->
+<div class="col-span-6 bg-white rounded-xl border border-[#E5E7EB] p-space-lg flex flex-col justify-between shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<div>
+<div class="flex justify-between items-center mb-4">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">本周习惯打卡</h3>
+<p class="text-caption text-on-surface-variant">本周达成率 86% · 当前连续 23 天</p>
+</div>
+<button class="px-3 py-1.5 bg-surface-container text-on-surface rounded-lg text-caption-medium hover:bg-surface-container-high transition-colors">+ 新增习惯</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse text-body-md">
+<thead>
+<tr class="border-b border-outline-variant text-[12px] text-on-surface-variant">
+<th class="py-2.5 font-medium">习惯名称</th>
+<th class="py-2.5 text-center font-medium">一</th>
+<th class="py-2.5 text-center font-medium">二</th>
+<th class="py-2.5 text-center font-medium">三</th>
+<th class="py-2.5 text-center font-medium">四</th>
+<th class="py-2.5 text-center font-medium">五</th>
+<th class="py-2.5 text-center font-medium">六</th>
+<th class="py-2.5 text-center font-medium">日</th>
+<th class="py-2.5 text-right font-medium">连胜</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#F3F4F6]">
+<tr>
+<td class="py-3 font-medium text-on-surface">早起喝温水</td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-right font-medium text-mint">23天</td>
+</tr>
+<tr>
+<td class="py-3 font-medium text-on-surface">晨跑 / 力量训练 30m</td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 border-[1.5px] border-outline-variant rounded-full"></span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 border-[1.5px] border-outline-variant rounded-full"></span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-right font-medium text-mint">12天</td>
+</tr>
+<tr>
+<td class="py-3 font-medium text-on-surface">午间冥想 15 分钟</td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 border-[1.5px] border-outline-variant rounded-full"></span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 border-[1.5px] border-outline-variant rounded-full"></span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-right font-medium text-mint">8天</td>
+</tr>
+<tr>
+<td class="py-3 font-medium text-on-surface">睡前无手机阅读 20m</td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-right font-medium text-mint">19天</td>
+</tr>
+<tr>
+<td class="py-3 font-medium text-on-surface">健康轻食与蔬果</td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 border-[1.5px] border-outline-variant rounded-full"></span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-right font-medium text-mint">15天</td>
+</tr>
+<tr>
+<td class="py-3 font-medium text-on-surface">23:30 前入睡</td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 border-[1.5px] border-outline-variant rounded-full"></span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 border-[1.5px] border-outline-variant rounded-full"></span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 bg-mint text-white rounded-full items-center justify-center text-xs">✓</span></td>
+<td class="py-3 text-center"><span class="inline-flex w-5 h-5 border-[1.5px] border-outline-variant rounded-full"></span></td>
+<td class="py-3 text-right font-medium text-mint">6天</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Right: Dual-line Chart (6 cols) -->
+<div class="col-span-6 bg-white rounded-xl border border-[#E5E7EB] p-space-lg flex flex-col justify-between shadow-[0_1px_2px_rgba(31,41,55,0.04)]">
+<div>
+<div class="flex justify-between items-center mb-4">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">近 30 天睡眠与运动趋势</h3>
+<p class="text-caption text-on-surface-variant">日均睡眠 7.4h · 日均运动 38 分钟</p>
+</div>
+<div class="flex items-center gap-4 text-caption">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-mint"></span>
+<span class="text-on-surface-variant">睡眠时长 h</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+<span class="text-on-surface-variant">运动时长 min</span>
+</div>
+</div>
+</div>
+<!-- SVG Dual-line Chart -->
+<div class="w-full h-[270px] relative pt-2">
+<svg class="w-full h-full overflow-visible" viewbox="0 0 600 240">
+<!-- Grid Lines -->
+<line stroke="#E5E7EB" stroke-dasharray="4 4" stroke-width="1" x1="40" x2="580" y1="20" y2="20"></line>
+<line stroke="#E5E7EB" stroke-dasharray="4 4" stroke-width="1" x1="40" x2="580" y1="70" y2="70"></line>
+<line stroke="#E5E7EB" stroke-dasharray="4 4" stroke-width="1" x1="40" x2="580" y1="120" y2="120"></line>
+<line stroke="#E5E7EB" stroke-dasharray="4 4" stroke-width="1" x1="40" x2="580" y1="170" y2="170"></line>
+<line stroke="#E5E7EB" stroke-width="1" x1="40" x2="580" y1="220" y2="220"></line>
+<!-- Left Axis Labels (Sleep: 5h - 9h) -->
+<text class="text-[10px]" fill="#747686" text-anchor="end" x="32" y="25">9h</text>
+<text class="text-[10px]" fill="#747686" text-anchor="end" x="32" y="75">8h</text>
+<text class="text-[10px]" fill="#747686" text-anchor="end" x="32" y="125">7h</text>
+<text class="text-[10px]" fill="#747686" text-anchor="end" x="32" y="175">6h</text>
+<text class="text-[10px]" fill="#747686" text-anchor="end" x="32" y="225">5h</text>
+<!-- Bottom Axis Date Labels -->
+<text class="text-[10px]" fill="#747686" text-anchor="middle" x="60" y="240">11/10</text>
+<text class="text-[10px]" fill="#747686" text-anchor="middle" x="146" y="240">11/15</text>
+<text class="text-[10px]" fill="#747686" text-anchor="middle" x="232" y="240">11/20</text>
+<text class="text-[10px]" fill="#747686" text-anchor="middle" x="318" y="240">11/25</text>
+<text class="text-[10px]" fill="#747686" text-anchor="middle" x="404" y="240">11/30</text>
+<text class="text-[10px]" fill="#747686" text-anchor="middle" x="490" y="240">12/05</text>
+<text class="text-[10px]" fill="#747686" text-anchor="middle" x="560" y="240">12/08</text>
+<!-- Mint Line: Sleep Duration -->
+<path d="M 60 120 Q 103 95 146 100 T 232 80 T 318 110 T 404 90 T 490 70 T 560 95" fill="none" stroke="#12B886" stroke-linecap="round" stroke-width="2.5"></path>
+<!-- Mint Nodes -->
+<circle cx="60" cy="120" fill="#12B886" r="3.5"></circle>
+<circle cx="146" cy="100" fill="#12B886" r="3.5"></circle>
+<circle cx="232" cy="80" fill="#12B886" r="3.5"></circle>
+<circle cx="318" cy="110" fill="#12B886" r="3.5"></circle>
+<circle cx="404" cy="90" fill="#12B886" r="3.5"></circle>
+<circle cx="490" cy="70" fill="#12B886" r="3.5"></circle>
+<circle cx="560" cy="95" fill="#12B886" r="3.5"></circle>
+<!-- Blue Line: Workout Duration (Mapped 0-60m to 220-40) -->
+<path d="M 60 160 Q 103 130 146 110 T 232 140 T 318 90 T 404 120 T 490 80 T 560 100" fill="none" stroke="#3B5BDB" stroke-linecap="round" stroke-width="2.5"></path>
+<!-- Blue Nodes -->
+<circle cx="60" cy="160" fill="#3B5BDB" r="3.5"></circle>
+<circle cx="146" cy="110" fill="#3B5BDB" r="3.5"></circle>
+<circle cx="232" cy="140" fill="#3B5BDB" r="3.5"></circle>
+<circle cx="318" cy="90" fill="#3B5BDB" r="3.5"></circle>
+<circle cx="404" cy="120" fill="#3B5BDB" r="3.5"></circle>
+<circle cx="490" cy="80" fill="#3B5BDB" r="3.5"></circle>
+<circle cx="560" cy="100" fill="#3B5BDB" r="3.5"></circle>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<!-- Row 3: Journal Stream (Full Width 12 Cols, 3 Columns Grid) -->
+<div class="bg-white rounded-xl border border-[#E5E7EB] p-space-lg shadow-[0_1px_2px_rgba(31,41,55,0.04)] mb-8">
+<div class="flex justify-between items-center mb-6">
+<div class="flex items-center gap-4">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">日记随笔</h3>
+<div class="flex items-center bg-[#F3F4F6] p-0.5 rounded-lg text-caption-medium">
+<button class="px-3 py-1 bg-white text-on-surface rounded-md shadow-sm">全部</button>
+<button class="px-3 py-1 text-on-surface-variant hover:text-on-surface">带图</button>
+<button class="px-3 py-1 text-on-surface-variant hover:text-on-surface">本月</button>
+</div>
+</div>
+<a class="text-body-md-medium text-primary hover:underline flex items-center gap-1" href="#">
+<span>查看全部</span>
+<span class="material-symbols-outlined text-base">arrow_forward</span>
+</a>
+</div>
+<div class="grid grid-cols-3 gap-gutter">
+<!-- Card 1 -->
+<div class="bg-[#F9F9FF] rounded-xl border border-[#E5E7EB] p-5 flex flex-col justify-between hover:border-outline transition-all">
+<div class="flex flex-col gap-3">
+<div class="flex justify-between items-center">
+<span class="text-caption text-on-surface-variant font-medium">2026年12月8日 周二</span>
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 bg-mint-container text-mint rounded-full text-[11px] font-medium">🙂 平静</span>
+<span class="px-2 py-0.5 bg-surface-container text-on-surface-variant rounded-full text-[11px]">☀️ 晴 14°C</span>
+</div>
+</div>
+<h4 class="font-headline-sm text-on-surface">清晨公园 5 公里与手冲咖啡</h4>
+<p class="text-body-md text-on-surface-variant line-clamp-3">今天早晨六点半准时醒来，空气微凉但阳光很好。在公园完成了 5 公里慢跑，心率平稳状态极佳。回家后用耶加雪菲做了一杯手冲，果香浓郁，为新的一天注入了满满的平静与专注能量。</p>
+</div>
+<div class="mt-4 pt-3 border-t border-outline-variant/50 flex items-center gap-2 text-caption text-on-surface-variant">
+<div class="w-12 h-9 bg-surface-container-high rounded border border-outline-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-base text-outline">image</span>
+</div>
+<span class="truncate">晨跑轨迹 · 2 张图片</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-[#F9F9FF] rounded-xl border border-[#E5E7EB] p-5 flex flex-col justify-between hover:border-outline transition-all">
+<div class="flex flex-col gap-3">
+<div class="flex justify-between items-center">
+<span class="text-caption text-on-surface-variant font-medium">2026年12月6日 周日</span>
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 bg-mint-container text-mint rounded-full text-[11px] font-medium">🙂 平静</span>
+<span class="px-2 py-0.5 bg-surface-container text-on-surface-variant rounded-full text-[11px]">⛅ 多云 11°C</span>
+</div>
+</div>
+<h4 class="font-headline-sm text-on-surface">周末整理书桌与冬日断舍离</h4>
+<p class="text-body-md text-on-surface-variant line-clamp-3">花了一个上午彻底清理了书桌和电子文档。扔掉了不再需要的杂物，将线缆重新理顺，桌面恢复了极简干净状态。物理环境的整洁带来极大的心理秩序感，下午高效读完了半本书。</p>
+</div>
+<div class="mt-4 pt-3 border-t border-outline-variant/50 flex items-center gap-2 text-caption text-on-surface-variant">
+<div class="w-12 h-9 bg-surface-container-high rounded border border-outline-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-base text-outline">image</span>
+</div>
+<span class="truncate">书桌角落 · 1 张图片</span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-[#F9F9FF] rounded-xl border border-[#E5E7EB] p-5 flex flex-col justify-between hover:border-outline transition-all">
+<div class="flex flex-col gap-3">
+<div class="flex justify-between items-center">
+<span class="text-caption text-on-surface-variant font-medium">2026年12月4日 周五</span>
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 bg-mint-container text-mint rounded-full text-[11px] font-medium">🙂 平静</span>
+<span class="px-2 py-0.5 bg-surface-container text-on-surface-variant rounded-full text-[11px]">🌧️ 小雨 9°C</span>
+</div>
+</div>
+<h4 class="font-headline-sm text-on-surface">雨夜慢节奏复盘与阅读</h4>
+<p class="text-body-md text-on-surface-variant line-clamp-3">窗外下着细雨，屋里暖灯柔和。泡了一壶热茶，逐项梳理了本周的目标达成情况。虽然有几个项目进度稍慢，但整体节奏在掌控之中。晚间阅读了关于时间管理的章节，颇有启发。</p>
+</div>
+<div class="mt-4 pt-3 border-t border-outline-variant/50 flex items-center gap-2 text-caption text-on-surface-variant">
+<div class="w-12 h-9 bg-surface-container-high rounded border border-outline-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-base text-outline">image</span>
+</div>
+<span class="truncate">雨夜书房 · 3 张图片</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Footer -->
+<footer class="ml-[240px] px-margin py-6 border-t border-outline-variant bg-surface text-caption text-on-surface-variant flex justify-between items-center">
+<div>LifeOS v1.1 · 数据最后同步于 22:18</div>
+<div>
+<a class="hover:text-primary transition-colors" href="#">查看更新日志</a>
+</div>
+</footer>
+</body></html>

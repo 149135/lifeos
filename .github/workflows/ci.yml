@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Production build
+        run: npm run build
+
+      - name: Verify v1 -> v2 schema migrations
+        run: |
+          node -e "import('esbuild').then(async ({ build }) => {
+            const res = await build({
+              entryPoints: ['src/store/migrations.ts'],
+              bundle: true,
+              write: false,
+              format: 'esm',
+              platform: 'node'
+            });
+            const mod = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
+            const t = mod.migrateTasksV1ToV2({ schemaVersion: 1, tasks: [{ id: 'old-1', title: 'v1 task', priority: 'P0', dueTime: '18:00', dueDate: '2026-12-08', projectId: 'p1', completed: false, createdAt: '2026-10-01' }], projects: [{ id: 'p1', name: 'Legacy', progress: 50, status: 'active' }] });
+            const f = mod.migrateFinanceV1ToV2({ schemaVersion: 1, transactions: [{ id: 'tx-1', type: 'expense', category: '餐饮', amount: 888, account: '微信', note: 'legacy', date: '2026-12-08', createdAt: '2026-12-08' }], assets: [{ id: 'a1', name: 'Cash', kind: '现金', balance: 50000 }], monthlyBudget: 10000 });
+            const u = mod.migrateUIV1ToV2({ schemaVersion: 1, theme: 'dark', hiddenModules: ['skill'] });
+            if (t.schemaVersion !== 2 || t.tasks[0].title !== 'v1 task' || !Array.isArray(t.okrs) || t.okrs.length === 0) throw new Error('tasks migration failed');
+            if (f.schemaVersion !== 2 || f.transactions[0].amount !== 888 || typeof f.liabilities !== 'number') throw new Error('finance migration failed');
+            if (u.schemaVersion !== 2 || u.theme !== 'dark' || u.lastSeenVersion !== null || u.moduleOrder.length !== 7) throw new Error('ui migration failed');
+            console.log('v1 -> v2 schema migration verification passed.');
+          })"
