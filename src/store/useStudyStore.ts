@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
-  formatDateISO,
   INITIAL_STUDY_ITEMS,
   INITIAL_STUDY_LOGS,
   INITIAL_STUDY_NOTES,
@@ -14,6 +13,7 @@ import type {
   StudyPlanItem,
   VersionedState,
 } from '../types/lifeos';
+import { getShanghaiDateISO, getShanghaiHHMM } from '../utils/dateTime';
 import { migrateStudyV1ToV2 } from './migrations';
 import { CURRENT_SCHEMA_VERSION, createVersionedMigrate } from './schema';
 
@@ -71,11 +71,11 @@ export const useStudyStore = create<StudyStoreState>()(
       addStudyLog: ({ topic, hours, date, courseId, note, tags }) =>
         set((state) => {
           const now = new Date();
-          const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          const timeStr = getShanghaiHHMM(now);
           const newLog: StudyLog = {
             id: `sl-${Date.now()}`,
             topic: topic.trim(),
-            hours: Math.max(0.1, Number(hours)),
+            hours: Math.max(0.5, Number(hours)),
             date,
             courseId,
             note: note?.trim(),
@@ -122,7 +122,7 @@ export const useStudyStore = create<StudyStoreState>()(
             progress: safeProgress,
             totalUnits: Math.max(1, totalUnits),
             completedUnits: Math.round((safeProgress / 100) * Math.max(1, totalUnits)),
-            lastStudiedAt: `${formatDateISO(new Date())} 刚刚`,
+            lastStudiedAt: `${getShanghaiDateISO()} 刚刚`,
           };
           return { items: [newItem, ...state.items] };
         }),
@@ -153,7 +153,7 @@ export const useStudyStore = create<StudyStoreState>()(
               ...item,
               progress: nextProgress,
               completedUnits: Math.round((nextProgress / 100) * item.totalUnits),
-              lastStudiedAt: `${formatDateISO(new Date())} 刚刚`,
+              lastStudiedAt: `${getShanghaiDateISO()} 刚刚`,
             };
           }),
         })),
@@ -196,7 +196,7 @@ export const useStudyStore = create<StudyStoreState>()(
             title: title.trim(),
             content: content.trim(),
             tags: tags.map((t) => t.trim()).filter(Boolean),
-            date: date || formatDateISO(new Date()),
+            date: date || getShanghaiDateISO(),
             updatedAt: nowISO,
           };
           return { notes: [note, ...state.notes] };

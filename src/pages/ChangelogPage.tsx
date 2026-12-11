@@ -172,7 +172,7 @@ export const ChangelogPage: React.FC = () => {
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-module-finance stroke-[2]" />
-              <h3 className="text-[14px] font-semibold text-ink">✨ 新功能</h3>
+              <h3 className="text-[14px] font-semibold text-ink">新功能</h3>
               <span className="px-2 py-0.2 rounded-full bg-subtle text-muted text-[11px] font-medium tabular-num">
                 {activeRelease.features.length}
               </span>
@@ -193,7 +193,7 @@ export const ChangelogPage: React.FC = () => {
           <div className="flex flex-col gap-3 pt-4 border-t border-line">
             <div className="flex items-center gap-2">
               <Zap className="w-4 h-4 text-module-skill stroke-[2]" />
-              <h3 className="text-[14px] font-semibold text-ink">⚡ 优化</h3>
+              <h3 className="text-[14px] font-semibold text-ink">优化</h3>
               <span className="px-2 py-0.2 rounded-full bg-subtle text-muted text-[11px] font-medium tabular-num">
                 {activeRelease.improvements.length}
               </span>
@@ -214,7 +214,7 @@ export const ChangelogPage: React.FC = () => {
           <div className="flex flex-col gap-3 pt-4 border-t border-line">
             <div className="flex items-center gap-2">
               <Bug className="w-4 h-4 text-status-danger stroke-[2]" />
-              <h3 className="text-[14px] font-semibold text-ink">🐞 修复</h3>
+              <h3 className="text-[14px] font-semibold text-ink">修复</h3>
               <span className="px-2 py-0.2 rounded-full bg-subtle text-muted text-[11px] font-medium tabular-num">
                 {activeRelease.fixes.length}
               </span>

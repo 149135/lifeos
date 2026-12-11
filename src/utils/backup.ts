@@ -108,6 +108,7 @@ export function buildLifeOSBackupPayload(): LifeOSBackupPayload {
         theme: uiState.theme,
         lastSeenVersion: uiState.lastSeenVersion,
         hiddenModules: uiState.hiddenModules,
+        hiddenPositions: uiState.hiddenPositions,
         moduleOrder: uiState.moduleOrder,
         roadmapSuggestions: uiState.roadmapSuggestions,
         lastSyncedAt: uiState.lastSyncedAt,

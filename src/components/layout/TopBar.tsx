@@ -1,10 +1,11 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bell,
   BookOpen,
   CheckSquare,
   ChevronDown,
+  Menu,
   Moon,
   PenLine,
   Plus,
@@ -15,23 +16,10 @@ import {
 import { CURRENT_VERSION } from '../../config/changelog';
 import { useUIStore } from '../../store';
 import type { QuickRecordTab } from '../../types/lifeos';
+import { getShanghaiGreetingAndDate } from '../../utils/dateTime';
 
 export interface TopBarProps {
   readonly userName?: string;
-}
-
-function getGreetingAndDate(): { greeting: string; dateLine: string } {
-  const now = new Date();
-  const hour = now.getHours();
-  let greeting = '晚上好';
-  if (hour < 6) greeting = '夜深了';
-  else if (hour < 12) greeting = '早上好';
-  else if (hour < 14) greeting = '中午好';
-  else if (hour < 18) greeting = '下午好';
-
-  const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-  const dateLine = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 ${weekdays[now.getDay()]}`;
-  return { greeting, dateLine };
 }
 
 const QUICK_MENU_ITEMS: ReadonlyArray<{
@@ -74,23 +62,45 @@ const QUICK_MENU_ITEMS: ReadonlyArray<{
 export const TopBar: React.FC<TopBarProps> = ({ userName = 'Alex' }) => {
   const theme = useUIStore((s) => s.theme);
   const toggleTheme = useUIStore((s) => s.toggleTheme);
+  const quickRecordOpen = useUIStore((s) => s.quickRecordOpen);
   const openQuickRecord = useUIStore((s) => s.openQuickRecord);
   const setSearchModalOpen = useUIStore((s) => s.setSearchModalOpen);
+  const setMobileNavOpen = useUIStore((s) => s.setMobileNavOpen);
+  const lastSeenVersion = useUIStore((s) => s.lastSeenVersion);
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const { greeting, dateLine } = getGreetingAndDate();
+  const { greeting, dateLine } = getShanghaiGreetingAndDate();
+  const hasUnreadRelease = lastSeenVersion !== CURRENT_VERSION;
 
+  // Automatically close dropdown whenever the Quick Record modal opens
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
+    if (quickRecordOpen) {
+      setDropdownOpen(false);
+    }
+  }, [quickRecordOpen]);
+
+  // Close dropdown on outside click or Escape key
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    const handleOutside = (e: Event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setDropdownOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDropdownOpen(false);
+    };
+    document.addEventListener('pointerdown', handleOutside);
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutside);
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [dropdownOpen]);
 
   const handleSelectQuick = (tab: QuickRecordTab) => {
     setDropdownOpen(false);
@@ -98,15 +108,26 @@ export const TopBar: React.FC<TopBarProps> = ({ userName = 'Alex' }) => {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 h-topbar bg-topbar border-b border-line px-6 flex items-center justify-between gap-4">
-      {/* Left: Brand Logo + v2.0 Pill + Greeting */}
-      <div className="flex items-center gap-4 min-w-0">
+    <header className="fixed top-0 left-0 right-0 z-40 h-topbar bg-topbar border-b border-line px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
+      {/* Left: Mobile Hamburger (< lg) + Brand Logo + Version Pill + Greeting */}
+      <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen(true)}
+          aria-label="打开导航菜单"
+          className="lg:hidden w-9 h-9 rounded-control flex items-center justify-center text-ink hover:bg-subtle transition-colors shrink-0"
+        >
+          <Menu className="w-5 h-5 stroke-[1.75]" />
+        </button>
+
         <Link
           to="/"
-          className="flex items-center gap-2 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-control"
+          className="flex items-center gap-1.5 sm:gap-2 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-control"
         >
-          <span className="text-[20px] font-bold tracking-tight text-ink">LifeOS</span>
-          <span className="bg-brand text-white text-[11px] font-medium px-2 py-0.5 rounded-full tabular-num">
+          <span className="text-[18px] sm:text-[20px] font-bold tracking-tight text-ink">
+            LifeOS
+          </span>
+          <span className="bg-brand text-white text-[10px] sm:text-[11px] font-medium px-1.5 sm:px-2 py-0.5 rounded-full tabular-num">
             {CURRENT_VERSION}
           </span>
         </Link>
@@ -121,7 +142,7 @@ export const TopBar: React.FC<TopBarProps> = ({ userName = 'Alex' }) => {
         </div>
       </div>
 
-      {/* Center: Global Search Trigger */}
+      {/* Center: Global Search Trigger (Desktop full input bar) */}
       <div className="flex-1 max-w-md hidden lg:block">
         <button
           type="button"
@@ -138,24 +159,40 @@ export const TopBar: React.FC<TopBarProps> = ({ userName = 'Alex' }) => {
         </button>
       </div>
 
-      {/* Right: Quick Record Dropdown + Bell + Theme Toggle + Avatar */}
-      <div className="flex items-center gap-2.5 shrink-0">
+      {/* Right: Compact Search (< lg) + Quick Record Dropdown + Bell + Theme Toggle + Avatar */}
+      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        {/* Medium & Small Screen Search Icon Trigger */}
+        <button
+          type="button"
+          onClick={() => setSearchModalOpen(true)}
+          aria-label="打开全局搜索"
+          title="全局搜索 (⌘K / Ctrl+K)"
+          className="lg:hidden w-9 h-9 rounded-control flex items-center justify-center text-muted hover:text-ink hover:bg-subtle transition-colors"
+        >
+          <Search className="w-[18px] h-[18px] stroke-[1.6]" />
+        </button>
+
         <div className="relative" ref={dropdownRef}>
           <div className="flex items-center">
             <button
               type="button"
-              onClick={() => openQuickRecord('task')}
-              className="h-9 bg-brand hover:opacity-95 text-white pl-3.5 pr-2.5 rounded-l-control text-[13px] font-medium flex items-center gap-1.5 transition-opacity"
+              onClick={() => {
+                setDropdownOpen(false);
+                openQuickRecord('task');
+              }}
+              aria-label="快速记录"
+              title="快速记录"
+              className="h-9 bg-brand hover:opacity-95 text-white px-2.5 sm:pl-3.5 sm:pr-2.5 rounded-l-control text-[13px] font-medium flex items-center gap-1.5 transition-opacity"
             >
-              <Plus className="w-4 h-4 stroke-[2]" />
-              <span>快速记录</span>
+              <Plus className="w-4 h-4 stroke-[2.2]" />
+              <span className="hidden sm:inline">快速记录</span>
             </button>
             <button
               type="button"
               aria-label="选择快速记录类型"
               aria-expanded={dropdownOpen}
               onClick={() => setDropdownOpen((v) => !v)}
-              className="h-9 bg-brand hover:opacity-95 text-white px-2 rounded-r-control border-l border-white/20 flex items-center justify-center transition-opacity"
+              className="h-9 bg-brand hover:opacity-95 text-white px-1.5 sm:px-2 rounded-r-control border-l border-white/20 flex items-center justify-center transition-opacity"
             >
               <ChevronDown className="w-3.5 h-3.5 stroke-[2]" />
             </button>
@@ -190,11 +227,13 @@ export const TopBar: React.FC<TopBarProps> = ({ userName = 'Alex' }) => {
 
         <Link
           to="/changelog"
-          aria-label="查看更新通知"
-          className="w-9 h-9 rounded-control flex items-center justify-center text-muted hover:text-ink hover:bg-subtle relative transition-colors"
+          aria-label="查看更新日志"
+          className="hidden sm:flex w-9 h-9 rounded-control items-center justify-center text-muted hover:text-ink hover:bg-subtle relative transition-colors"
         >
           <Bell className="w-[18px] h-[18px] stroke-[1.5]" />
-          <span className="absolute top-2 right-2 w-2 h-2 bg-status-danger rounded-full" />
+          {hasUnreadRelease && (
+            <span className="absolute top-2 right-2 w-2 h-2 bg-status-danger rounded-full" />
+          )}
         </Link>
 
         <button

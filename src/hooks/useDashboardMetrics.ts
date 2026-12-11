@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { formatDateISO, getOffsetDateISO } from '../data/mockData';
 import {
   useFinanceStore,
   useHabitStore,
@@ -7,10 +6,17 @@ import {
   useStudyStore,
   useTaskStore,
 } from '../store';
+import {
+  formatIsoToShanghaiHHMM,
+  getShanghaiDateISO,
+  getShanghaiOffsetDateISO,
+  getWeekdayShortFromISO,
+  parseToEpochMs,
+} from '../utils/dateTime';
+import { calcOverallHabitStreak } from '../utils/habitStats';
+import { allocatePercentagesLargestRemainder } from '../utils/math';
 import { generateLocalRuleInsights } from '../utils/aiInsightEngine';
 import type { ExpenseCategory, TimelineActivity } from '../types/lifeos';
-
-const WEEKDAY_SHORT = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
 export interface StudyDayBar {
   day: string;
@@ -57,7 +63,7 @@ export function useDashboardMetrics() {
   const diningBudget = useFinanceStore((s) => s.diningBudget);
 
   return useMemo(() => {
-    const todayISO = formatDateISO(new Date());
+    const todayISO = getShanghaiDateISO();
     const currentMonthPrefix = todayISO.slice(0, 7);
 
     // 1. Work KPI & Tasks
@@ -72,6 +78,21 @@ export function useDashboardMetrics() {
       (t) => !t.completed && (t.priority === 'P0' || t.priority === 'P1'),
     ).length;
 
+    // Live-computed active projects progress directly from tasks (no hardcoded %)
+    const computedProjects = projects.map((proj) => {
+      const projTasks = tasks.filter((t) => t.projectId === proj.id);
+      const done = projTasks.filter((t) => t.completed || t.status === 'done').length;
+      const progress =
+        projTasks.length > 0 ? Math.round((done / projTasks.length) * 100) : 0;
+      return {
+        ...proj,
+        progress,
+        status: (progress === 100 && projTasks.length > 0 ? 'completed' : 'active') as
+          | 'active'
+          | 'completed',
+      };
+    });
+
     // Prioritize incomplete + recently added tasks for Overview checklist
     const checklistTasks = [...todayTasks]
       .sort((a, b) => {
@@ -81,19 +102,17 @@ export function useDashboardMetrics() {
       .slice(0, 4);
 
     // 2. Study KPI & 7-Day Bar Chart
-    const last7Dates = Array.from({ length: 7 }, (_, i) => getOffsetDateISO(6 - i));
-    const prev7Set = new Set(Array.from({ length: 7 }, (_, i) => getOffsetDateISO(13 - i)));
+    const last7Dates = Array.from({ length: 7 }, (_, i) => getShanghaiOffsetDateISO(6 - i));
+    const prev7Set = new Set(Array.from({ length: 7 }, (_, i) => getShanghaiOffsetDateISO(13 - i)));
 
     const study7DayBars: StudyDayBar[] = last7Dates.map((iso) => {
-      const [y, m, d] = iso.split('-').map(Number);
-      const dayOfWeek = new Date(y, m - 1, d).getDay();
       const hours = Number(
         studyLogs
           .filter((l) => l.date === iso)
           .reduce((sum, l) => sum + l.hours, 0)
           .toFixed(1),
       );
-      return { day: WEEKDAY_SHORT[dayOfWeek], date: iso, hours };
+      return { day: getWeekdayShortFromISO(iso), date: iso, hours };
     });
 
     const weeklyStudyHours = Number(
@@ -107,27 +126,21 @@ export function useDashboardMetrics() {
         ? Math.round(((weeklyStudyHours - prevWeekStudyHours) / prevWeekStudyHours) * 100)
         : 0;
 
-    // 3. Habit Streak & 12-Week (84-Day) Heatmap
+    // 3. Habit Streak (live calculated from valid <= todayISO dates) & 12-Week Heatmap
     const dateCompletionCounts = new Map<string, number>();
     habits.forEach((h) => {
       h.completedDates.forEach((d) => {
-        dateCompletionCounts.set(d, (dateCompletionCounts.get(d) || 0) + 1);
+        if (d <= todayISO) {
+          dateCompletionCounts.set(d, (dateCompletionCounts.get(d) || 0) + 1);
+        }
       });
     });
 
-    let habitStreakDays = 0;
-    for (let i = 0; i < 365; i += 1) {
-      const iso = getOffsetDateISO(i);
-      if ((dateCompletionCounts.get(iso) || 0) > 0) {
-        habitStreakDays += 1;
-      } else {
-        break;
-      }
-    }
+    const habitStreakDays = calcOverallHabitStreak(habits);
 
     const totalHabits = Math.max(1, habits.length);
     const heatmapCells: HeatmapCell[] = Array.from({ length: 84 }, (_, idx) => {
-      const iso = getOffsetDateISO(83 - idx);
+      const iso = getShanghaiOffsetDateISO(83 - idx);
       const count = dateCompletionCounts.get(iso) || 0;
       const ratio = count / totalHabits;
       let intensity: 0 | 1 | 2 | 3 | 4 = 0;
@@ -169,14 +182,19 @@ export function useDashboardMetrics() {
       { key: '其他', colorVar: 'var(--color-finance)' },
     ];
 
-    const expenseByCategory: ExpenseSlice[] = categories.map(({ key, colorVar }) => {
-      const value = monthTransactions
+    const categoryRawValues = categories.map(({ key }) =>
+      monthTransactions
         .filter((t) => t.type === 'expense' && t.category === key)
-        .reduce((sum, t) => sum + t.amount, 0);
-      const percent =
-        monthlyExpense > 0 ? Math.round((value / monthlyExpense) * 100) : 0;
-      return { name: key, value, percent, colorVar };
-    });
+        .reduce((sum, t) => sum + t.amount, 0),
+    );
+    const categoryPercents = allocatePercentagesLargestRemainder(categoryRawValues);
+
+    const expenseByCategory: ExpenseSlice[] = categories.map(({ key, colorVar }, idx) => ({
+      name: key,
+      value: categoryRawValues[idx],
+      percent: categoryPercents[idx],
+      colorVar,
+    }));
 
     const diningSpent =
       expenseByCategory.find((c) => c.name === '餐饮')?.value || 0;
@@ -225,48 +243,42 @@ export function useDashboardMetrics() {
           )
         : 0;
 
-    // 8. Cross-Module Recent Activity Timeline (computed & sorted live from all stores)
-    const formatShortTime = (iso: string) => {
-      const parts = iso.split('T');
-      if (parts[1]) return parts[1].slice(0, 5);
-      return iso.slice(5);
-    };
-
+    // 8. Cross-Module Recent Activity Timeline (always formatted in Asia/Shanghai)
     const timelinePool: TimelineActivity[] = [
       ...tasks
         .filter((t) => t.completed)
-        .slice(0, 3)
+        .slice(0, 4)
         .map((t) => ({
           id: `act-task-${t.id}`,
           module: 'work' as const,
           title: `完成工作任务「${t.title}」`,
           description: `优先级 ${t.priority} · 计划截止 ${t.dueTime}，状态已更新为已完成。`,
-          timeLabel: formatShortTime(t.completedAt || t.createdAt),
-          sortTimestamp: new Date(t.completedAt || t.createdAt).getTime(),
+          timeLabel: formatIsoToShanghaiHHMM(t.completedAt || t.createdAt),
+          sortTimestamp: parseToEpochMs(t.completedAt || t.createdAt),
         })),
-      ...studyLogs.slice(0, 3).map((l) => ({
+      ...studyLogs.slice(0, 4).map((l) => ({
         id: `act-study-${l.id}`,
         module: 'study' as const,
         title: `学习打卡 ${l.hours} 小时`,
         description: l.note ? `${l.topic} — ${l.note}` : l.topic,
-        timeLabel: formatShortTime(l.createdAt),
-        sortTimestamp: new Date(l.createdAt).getTime(),
+        timeLabel: formatIsoToShanghaiHHMM(l.createdAt),
+        sortTimestamp: parseToEpochMs(l.createdAt),
       })),
-      ...journals.slice(0, 2).map((j) => ({
+      ...journals.slice(0, 3).map((j) => ({
         id: `act-journal-${j.id}`,
         module: 'life' as const,
         title: j.title,
         description: j.summary,
-        timeLabel: formatShortTime(j.createdAt),
-        sortTimestamp: new Date(j.createdAt).getTime(),
+        timeLabel: formatIsoToShanghaiHHMM(j.createdAt),
+        sortTimestamp: parseToEpochMs(j.createdAt),
       })),
-      ...transactions.slice(0, 2).map((tx) => ({
+      ...transactions.slice(0, 3).map((tx) => ({
         id: `act-tx-${tx.id}`,
         module: 'finance' as const,
         title: `${tx.type === 'income' ? '记录收入' : '记录支出'}「${tx.category}」${tx.type === 'income' ? '+' : '-'}¥${tx.amount.toLocaleString('zh-CN')}`,
         description: `${tx.note} · 账户：${tx.account}`,
-        timeLabel: formatShortTime(tx.createdAt),
-        sortTimestamp: new Date(tx.createdAt).getTime(),
+        timeLabel: formatIsoToShanghaiHHMM(tx.createdAt),
+        sortTimestamp: parseToEpochMs(tx.createdAt),
       })),
     ];
 
@@ -280,7 +292,7 @@ export function useDashboardMetrics() {
       completedTodayTasks,
       totalTodayTasks,
       checklistTasks,
-      projects,
+      projects: computedProjects,
       weeklyStudyHours,
       studyWowPercent,
       study7DayBars,

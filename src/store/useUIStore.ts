@@ -8,14 +8,17 @@ import {
   type ThemeMode,
   type VersionedState,
 } from '../types/lifeos';
+import { getShanghaiHHMM } from '../utils/dateTime';
 import { migrateUIV1ToV2 } from './migrations';
 import { CURRENT_SCHEMA_VERSION, createVersionedMigrate } from './schema';
 
 export interface UIStoreData extends VersionedState {
   theme: ThemeMode;
-  /** Version string the user has acknowledged in the release onboarding card (e.g. 'v2.0') */
+  /** Version string the user has acknowledged in the release onboarding modal */
   lastSeenVersion: string | null;
   hiddenModules: DashboardCardKey[];
+  /** Stores each hidden module's original index so restoring returns it to its exact position */
+  hiddenPositions: Partial<Record<DashboardCardKey, number>>;
   moduleOrder: DashboardCardKey[];
   roadmapSuggestions: RoadmapItem[];
   lastSyncedAt: string;
@@ -25,6 +28,7 @@ export interface UIStoreState extends UIStoreData {
   quickRecordOpen: boolean;
   quickRecordTab: QuickRecordTab;
   searchModalOpen: boolean;
+  mobileNavOpen: boolean;
   toggleTheme: () => void;
   setTheme: (theme: ThemeMode) => void;
   markVersionSeen: (version: string) => void;
@@ -38,14 +42,10 @@ export interface UIStoreState extends UIStoreData {
   openQuickRecord: (tab?: QuickRecordTab) => void;
   closeQuickRecord: () => void;
   setSearchModalOpen: (open: boolean) => void;
+  setMobileNavOpen: (open: boolean) => void;
   touchSyncedAt: () => void;
   hydrateUIStore: (data: Partial<UIStoreData>) => void;
   resetUI: () => void;
-}
-
-function getCurrentHHMM(): string {
-  const now = new Date();
-  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 }
 
 const defaultUIData: UIStoreData = {
@@ -53,9 +53,10 @@ const defaultUIData: UIStoreData = {
   theme: 'light',
   lastSeenVersion: null,
   hiddenModules: [],
+  hiddenPositions: {},
   moduleOrder: [...DEFAULT_DASHBOARD_ORDER],
   roadmapSuggestions: [],
-  lastSyncedAt: getCurrentHHMM(),
+  lastSyncedAt: getShanghaiHHMM(),
 };
 
 export const useUIStore = create<UIStoreState>()(
@@ -65,6 +66,7 @@ export const useUIStore = create<UIStoreState>()(
       quickRecordOpen: false,
       quickRecordTab: 'task',
       searchModalOpen: false,
+      mobileNavOpen: false,
 
       toggleTheme: () =>
         set((state) => ({ theme: state.theme === 'light' ? 'dark' : 'light' })),
@@ -76,13 +78,66 @@ export const useUIStore = create<UIStoreState>()(
       reopenOnboarding: () => set({ lastSeenVersion: null }),
 
       toggleHideModule: (key) =>
-        set((state) => ({
-          hiddenModules: state.hiddenModules.includes(key)
-            ? state.hiddenModules.filter((k) => k !== key)
-            : [...state.hiddenModules, key],
-        })),
+        set((state) => {
+          const isCurrentlyHidden = state.hiddenModules.includes(key);
+          if (!isCurrentlyHidden) {
+            // Hiding: record original index in moduleOrder so restoration returns it cleanly
+            const currentIdx = state.moduleOrder.indexOf(key);
+            return {
+              hiddenModules: [...state.hiddenModules, key],
+              hiddenPositions: {
+                ...state.hiddenPositions,
+                [key]: currentIdx >= 0 ? currentIdx : DEFAULT_DASHBOARD_ORDER.indexOf(key),
+              },
+            };
+          }
 
-      showAllModules: () => set({ hiddenModules: [] }),
+          // Restoring: place back at its saved original index in moduleOrder
+          const savedIdx = state.hiddenPositions[key];
+          const nextOrder = state.moduleOrder.filter((k) => k !== key);
+          const insertIdx =
+            typeof savedIdx === 'number'
+              ? Math.max(0, Math.min(nextOrder.length, savedIdx))
+              : Math.max(
+                  0,
+                  Math.min(nextOrder.length, DEFAULT_DASHBOARD_ORDER.indexOf(key)),
+                );
+          nextOrder.splice(insertIdx, 0, key);
+
+          const nextPositions = { ...state.hiddenPositions };
+          delete nextPositions[key];
+
+          return {
+            hiddenModules: state.hiddenModules.filter((k) => k !== key),
+            hiddenPositions: nextPositions,
+            moduleOrder: nextOrder,
+          };
+        }),
+
+      showAllModules: () =>
+        set((state) => {
+          if (state.hiddenModules.length === 0) return state;
+          const nextOrder = state.moduleOrder.filter(
+            (k) => !state.hiddenModules.includes(k),
+          );
+          // Re-insert hidden modules sorted by their saved original indices ascending
+          const toRestore = [...state.hiddenModules].sort((a, b) => {
+            const idxA = state.hiddenPositions[a] ?? DEFAULT_DASHBOARD_ORDER.indexOf(a);
+            const idxB = state.hiddenPositions[b] ?? DEFAULT_DASHBOARD_ORDER.indexOf(b);
+            return idxA - idxB;
+          });
+          toRestore.forEach((key) => {
+            const targetIdx =
+              state.hiddenPositions[key] ?? DEFAULT_DASHBOARD_ORDER.indexOf(key);
+            const clamped = Math.max(0, Math.min(nextOrder.length, targetIdx));
+            nextOrder.splice(clamped, 0, key);
+          });
+          return {
+            hiddenModules: [],
+            hiddenPositions: {},
+            moduleOrder: nextOrder,
+          };
+        }),
 
       reorderModules: (fromKey, toKey) =>
         set((state) => {
@@ -98,17 +153,26 @@ export const useUIStore = create<UIStoreState>()(
 
       moveModuleByOffset: (key, delta) =>
         set((state) => {
+          const visible = state.moduleOrder.filter(
+            (k) => !state.hiddenModules.includes(k),
+          );
+          const visIdx = visible.indexOf(key);
+          const targetVisIdx = visIdx + delta;
+          if (visIdx === -1 || targetVisIdx < 0 || targetVisIdx >= visible.length) {
+            return state;
+          }
+          const swapTarget = visible[targetVisIdx];
           const next = [...state.moduleOrder];
-          const idx = next.indexOf(key);
-          const targetIdx = idx + delta;
-          if (idx === -1 || targetIdx < 0 || targetIdx >= next.length) return state;
-          [next[idx], next[targetIdx]] = [next[targetIdx], next[idx]];
+          const idxA = next.indexOf(key);
+          const idxB = next.indexOf(swapTarget);
+          [next[idxA], next[idxB]] = [next[idxB], next[idxA]];
           return { moduleOrder: next };
         }),
 
       resetDashboardLayout: () =>
         set({
           hiddenModules: [],
+          hiddenPositions: {},
           moduleOrder: [...DEFAULT_DASHBOARD_ORDER],
         }),
 
@@ -132,21 +196,24 @@ export const useUIStore = create<UIStoreState>()(
 
       setSearchModalOpen: (open) => set({ searchModalOpen: open }),
 
-      touchSyncedAt: () => set({ lastSyncedAt: getCurrentHHMM() }),
+      setMobileNavOpen: (open) => set({ mobileNavOpen: open }),
+
+      touchSyncedAt: () => set({ lastSyncedAt: getShanghaiHHMM() }),
 
       hydrateUIStore: (data) =>
         set({
           ...defaultUIData,
           ...data,
+          hiddenPositions: data.hiddenPositions ?? {},
           moduleOrder:
             Array.isArray(data.moduleOrder) && data.moduleOrder.length > 0
               ? data.moduleOrder
               : [...DEFAULT_DASHBOARD_ORDER],
           schemaVersion: CURRENT_SCHEMA_VERSION,
-          lastSyncedAt: getCurrentHHMM(),
+          lastSyncedAt: getShanghaiHHMM(),
         }),
 
-      resetUI: () => set({ ...defaultUIData, lastSyncedAt: getCurrentHHMM() }),
+      resetUI: () => set({ ...defaultUIData, lastSyncedAt: getShanghaiHHMM() }),
     }),
     {
       name: 'lifeos-ui-store',
@@ -159,6 +226,7 @@ export const useUIStore = create<UIStoreState>()(
         theme: state.theme,
         lastSeenVersion: state.lastSeenVersion,
         hiddenModules: state.hiddenModules,
+        hiddenPositions: state.hiddenPositions,
         moduleOrder: state.moduleOrder,
         roadmapSuggestions: state.roadmapSuggestions,
         lastSyncedAt: state.lastSyncedAt,

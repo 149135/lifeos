@@ -19,48 +19,54 @@ import type {
   WorkProject,
   WorkTask,
 } from '../types/lifeos';
+import { getShanghaiDateISO, getShanghaiOffsetDateISO } from '../utils/dateTime';
 
 export function formatDateISO(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return getShanghaiDateISO(date);
 }
 
 export function getOffsetDateISO(daysAgo: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() - daysAgo);
-  return formatDateISO(d);
+  return getShanghaiOffsetDateISO(daysAgo);
 }
 
 export function getFutureDateISO(daysAhead: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + daysAhead);
-  return formatDateISO(d);
+  return getShanghaiOffsetDateISO(-daysAhead);
 }
 
 export function getPrevMonthDateISO(dayOfMonth: number): string {
-  const d = new Date();
-  d.setDate(1);
-  d.setMonth(d.getMonth() - 1);
-  d.setDate(Math.min(dayOfMonth, 28));
-  return formatDateISO(d);
+  const todayISO = getShanghaiDateISO();
+  const [y, m] = todayISO.split('-').map(Number);
+  const prevMonth = m === 1 ? 12 : m - 1;
+  const prevYear = m === 1 ? y - 1 : y;
+  const clampedDay = Math.min(dayOfMonth, 28);
+  return `${prevYear}-${String(prevMonth).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
 }
 
 const today = getOffsetDateISO(0);
 const yesterday = getOffsetDateISO(1);
 
-// Generate deterministic 12-week (84 days) habit completion dates with an exact 23-day active streak
-function buildHabitDates(streakDays: number, densitySeed: number): string[] {
+// Deterministic Mulberry32 PRNG for natural-looking initial seed distributions
+function createSeededRandom(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Generate natural 12-week (84 days) habit completion dates up to today (never future dates)
+function buildHabitDates(streakDays: number, seed: number): string[] {
+  const rand = createSeededRandom(seed);
   const dates: string[] = [];
   for (let i = 0; i < streakDays; i += 1) {
     dates.push(getOffsetDateISO(i));
   }
   for (let i = streakDays + 1; i < 84; i += 1) {
-    if (i === 23 || (i > 23 && i % 13 === 0)) {
-      continue;
-    }
-    if ((i * 7 + densitySeed) % 10 < 7) {
+    // Natural occasional rest gaps (plus day 23 rest day so initial streak starts realistically)
+    if (i === 23) continue;
+    if (rand() < 0.66) {
       dates.push(getOffsetDateISO(i));
     }
   }
@@ -68,12 +74,6 @@ function buildHabitDates(streakDays: number, densitySeed: number): string[] {
 }
 
 // ==================== Work Seed ====================
-export const INITIAL_PROJECTS: WorkProject[] = [
-  { id: 'proj-lifeos', name: 'LifeOS 客户端 V2.0', progress: 85, status: 'active', milestoneDaysLeft: 5 },
-  { id: 'proj-ds', name: 'Design System 2.0', progress: 60, status: 'active', milestoneDaysLeft: 12 },
-  { id: 'proj-arch', name: '核心架构重构', progress: 45, status: 'active', milestoneDaysLeft: 18 },
-];
-
 export const INITIAL_TASKS: WorkTask[] = [
   {
     id: 'task-1',
@@ -86,8 +86,8 @@ export const INITIAL_TASKS: WorkTask[] = [
     completed: true,
     subtasksDone: 5,
     subtasksTotal: 5,
-    createdAt: `${today}T08:15:00`,
-    completedAt: `${today}T10:30:00`,
+    createdAt: `${today}T08:15:00+08:00`,
+    completedAt: `${today}T10:30:00+08:00`,
   },
   {
     id: 'task-2',
@@ -100,8 +100,8 @@ export const INITIAL_TASKS: WorkTask[] = [
     completed: true,
     subtasksDone: 3,
     subtasksTotal: 3,
-    createdAt: `${today}T09:00:00`,
-    completedAt: `${today}T14:20:00`,
+    createdAt: `${today}T09:00:00+08:00`,
+    completedAt: `${today}T14:20:00+08:00`,
   },
   {
     id: 'task-3',
@@ -115,7 +115,7 @@ export const INITIAL_TASKS: WorkTask[] = [
     subtasksDone: 3,
     subtasksTotal: 4,
     description: '支持按月份、收支分类、账户与关键词组合筛选，联动月度预算计算。',
-    createdAt: `${today}T09:30:00`,
+    createdAt: `${today}T09:30:00+08:00`,
   },
   {
     id: 'task-4',
@@ -129,7 +129,7 @@ export const INITIAL_TASKS: WorkTask[] = [
     subtasksDone: 4,
     subtasksTotal: 4,
     description: '统一浅色与深色两套语义化变量，校验无障碍对比度。',
-    createdAt: `${today}T10:00:00`,
+    createdAt: `${today}T10:00:00+08:00`,
   },
   {
     id: 'task-5',
@@ -142,8 +142,8 @@ export const INITIAL_TASKS: WorkTask[] = [
     completed: true,
     subtasksDone: 4,
     subtasksTotal: 4,
-    createdAt: `${today}T08:30:00`,
-    completedAt: `${today}T11:00:00`,
+    createdAt: `${today}T08:30:00+08:00`,
+    completedAt: `${today}T11:00:00+08:00`,
   },
   {
     id: 'task-6',
@@ -156,8 +156,8 @@ export const INITIAL_TASKS: WorkTask[] = [
     completed: true,
     subtasksDone: 2,
     subtasksTotal: 2,
-    createdAt: `${today}T08:40:00`,
-    completedAt: `${today}T12:00:00`,
+    createdAt: `${today}T08:40:00+08:00`,
+    completedAt: `${today}T12:00:00+08:00`,
   },
   {
     id: 'task-7',
@@ -170,12 +170,12 @@ export const INITIAL_TASKS: WorkTask[] = [
     completed: true,
     subtasksDone: 3,
     subtasksTotal: 3,
-    createdAt: `${today}T08:45:00`,
-    completedAt: `${today}T13:30:00`,
+    createdAt: `${today}T08:45:00+08:00`,
+    completedAt: `${today}T13:30:00+08:00`,
   },
   {
     id: 'task-8',
-    title: '补充 Zustand 持久化迁移测试样例',
+    title: '补充本地数据备份与恢复用例',
     priority: 'P2',
     status: 'done',
     dueTime: '15:10',
@@ -184,8 +184,8 @@ export const INITIAL_TASKS: WorkTask[] = [
     completed: true,
     subtasksDone: 2,
     subtasksTotal: 2,
-    createdAt: `${today}T08:50:00`,
-    completedAt: `${today}T15:10:00`,
+    createdAt: `${today}T08:50:00+08:00`,
+    completedAt: `${today}T15:10:00+08:00`,
   },
   {
     id: 'task-9',
@@ -198,10 +198,10 @@ export const INITIAL_TASKS: WorkTask[] = [
     completed: true,
     subtasksDone: 2,
     subtasksTotal: 2,
-    createdAt: `${today}T09:05:00`,
-    completedAt: `${today}T16:00:00`,
+    createdAt: `${today}T09:05:00+08:00`,
+    completedAt: `${today}T16:00:00+08:00`,
   },
-  // Upcoming Kanban tasks (non-today dueDate so today's KPI stays 7/9 = 78%)
+  // Upcoming Kanban tasks
   {
     id: 'task-10',
     title: '编写移动端响应式断点规范',
@@ -213,7 +213,7 @@ export const INITIAL_TASKS: WorkTask[] = [
     completed: false,
     subtasksDone: 1,
     subtasksTotal: 4,
-    createdAt: `${yesterday}T14:00:00`,
+    createdAt: `${yesterday}T14:00:00+08:00`,
   },
   {
     id: 'task-11',
@@ -226,7 +226,7 @@ export const INITIAL_TASKS: WorkTask[] = [
     completed: false,
     subtasksDone: 2,
     subtasksTotal: 3,
-    createdAt: `${yesterday}T15:30:00`,
+    createdAt: `${yesterday}T15:30:00+08:00`,
   },
   {
     id: 'task-12',
@@ -239,7 +239,7 @@ export const INITIAL_TASKS: WorkTask[] = [
     completed: false,
     subtasksDone: 0,
     subtasksTotal: 3,
-    createdAt: `${yesterday}T16:10:00`,
+    createdAt: `${yesterday}T16:10:00+08:00`,
   },
   {
     id: 'task-13',
@@ -252,7 +252,7 @@ export const INITIAL_TASKS: WorkTask[] = [
     completed: false,
     subtasksDone: 2,
     subtasksTotal: 2,
-    createdAt: `${yesterday}T17:00:00`,
+    createdAt: `${yesterday}T17:00:00+08:00`,
   },
   {
     id: 'task-14',
@@ -265,9 +265,31 @@ export const INITIAL_TASKS: WorkTask[] = [
     completed: false,
     subtasksDone: 1,
     subtasksTotal: 2,
-    createdAt: `${yesterday}T18:20:00`,
+    createdAt: `${yesterday}T18:20:00+08:00`,
   },
 ];
+
+// Dynamically calculate initial project progress from INITIAL_TASKS (zero hardcoded percentages)
+function buildInitialProjects(): WorkProject[] {
+  const baseProjects: Array<Omit<WorkProject, 'progress' | 'status'>> = [
+    { id: 'proj-lifeos', name: 'LifeOS 客户端 V2.0', milestoneDaysLeft: 5 },
+    { id: 'proj-ds', name: 'Design System 2.0', milestoneDaysLeft: 12 },
+    { id: 'proj-arch', name: '核心架构重构', milestoneDaysLeft: 18 },
+  ];
+  return baseProjects.map((proj) => {
+    const projectTasks = INITIAL_TASKS.filter((t) => t.projectId === proj.id);
+    const doneCount = projectTasks.filter((t) => t.completed || t.status === 'done').length;
+    const progress =
+      projectTasks.length > 0 ? Math.round((doneCount / projectTasks.length) * 100) : 0;
+    return {
+      ...proj,
+      progress,
+      status: progress === 100 && projectTasks.length > 0 ? 'completed' : 'active',
+    };
+  });
+}
+
+export const INITIAL_PROJECTS: WorkProject[] = buildInitialProjects();
 
 export const INITIAL_WORK_HOURS: WorkHourDay[] = [
   { day: '一', hours: 6.5, category: '研发编码' },
@@ -292,7 +314,7 @@ export const INITIAL_OKRS: OkrObjective[] = [
       {
         id: 'kr-1',
         code: 'KR1',
-        title: '完成 LifeOS 2.0 核心模块落地与联调',
+        title: '完成 LifeOS 核心模块落地与联调',
         current: 85,
         target: 100,
         unit: '%',
@@ -384,20 +406,73 @@ export const INITIAL_STUDY_ITEMS: StudyItem[] = [
   },
 ];
 
-// This week (last 7 days): sum = 12.5h; Previous week (days 7..13): sum = 10.6h -> +18%
-export const INITIAL_STUDY_LOGS: StudyLog[] = [
-  { id: 'sl-1', topic: 'DDIA 第5章：主从复制与一致性模型', courseId: 'study-item-1', hours: 1.5, date: getOffsetDateISO(0), note: '深入理解主从复制与一致性模型。', tags: ['分布式系统', '数据库内核'], createdAt: `${today}T12:15:00` },
-  { id: 'sl-2', topic: 'Advanced TypeScript 泛型推导', courseId: 'study-item-2', hours: 2.5, date: getOffsetDateISO(1), tags: ['TypeScript'], createdAt: `${getOffsetDateISO(1)}T20:30:00` },
-  { id: 'sl-3', topic: '系统架构与缓存一致性案例', courseId: 'study-item-1', hours: 2.0, date: getOffsetDateISO(2), tags: ['系统架构', '分布式系统'], createdAt: `${getOffsetDateISO(2)}T21:10:00` },
-  { id: 'sl-4', topic: 'DDIA 事务隔离级别精读', courseId: 'study-item-1', hours: 2.5, date: getOffsetDateISO(3), tags: ['数据库内核'], createdAt: `${getOffsetDateISO(3)}T19:45:00` },
-  { id: 'sl-5', topic: 'TypeScript 类型体操实战', courseId: 'study-item-2', hours: 1.0, date: getOffsetDateISO(4), tags: ['TypeScript'], createdAt: `${getOffsetDateISO(4)}T22:00:00` },
-  { id: 'sl-6', topic: 'React 并发渲染机制梳理', courseId: 'study-item-5', hours: 1.8, date: getOffsetDateISO(5), tags: ['React 原理'], createdAt: `${getOffsetDateISO(5)}T20:00:00` },
-  { id: 'sl-7', topic: 'DDIA 存储引擎与 LSM-Tree', courseId: 'study-item-1', hours: 1.2, date: getOffsetDateISO(6), tags: ['数据库内核', '算法与数据结构'], createdAt: `${getOffsetDateISO(6)}T21:30:00` },
-  // Previous week logs for week-over-week comparison (total 10.6h -> +18%)
-  { id: 'sl-prev-1', topic: '上周数据库索引原理学习', hours: 3.6, date: getOffsetDateISO(8), tags: ['数据库内核'], createdAt: `${getOffsetDateISO(8)}T20:00:00` },
-  { id: 'sl-prev-2', topic: '上周前端工程化实践', hours: 3.5, date: getOffsetDateISO(10), tags: ['TypeScript', '设计系统'], createdAt: `${getOffsetDateISO(10)}T20:00:00` },
-  { id: 'sl-prev-3', topic: '上周英语技术文档精读', hours: 3.5, date: getOffsetDateISO(12), tags: ['英语阅读'], createdAt: `${getOffsetDateISO(12)}T20:00:00` },
-];
+// Generate a natural, realistic year of StudyLog records so the annual heatmap is 100% log-driven
+function buildInitialStudyLogs(): StudyLog[] {
+  // Recent 14 days kept crisp & balanced (last 7d = 12.5h, prev 7d = 10.6h -> +18% WoW)
+  const recentLogs: StudyLog[] = [
+    { id: 'sl-1', topic: 'DDIA 第5章：主从复制与一致性模型', courseId: 'study-item-1', hours: 1.5, date: getOffsetDateISO(0), note: '深入理解主从复制与一致性模型。', tags: ['分布式系统', '数据库内核'], createdAt: `${today}T12:15:00+08:00` },
+    { id: 'sl-2', topic: 'Advanced TypeScript 泛型推导', courseId: 'study-item-2', hours: 2.5, date: getOffsetDateISO(1), tags: ['TypeScript'], createdAt: `${getOffsetDateISO(1)}T20:30:00+08:00` },
+    { id: 'sl-3', topic: '系统架构与缓存一致性案例', courseId: 'study-item-1', hours: 2.0, date: getOffsetDateISO(2), tags: ['系统架构', '分布式系统'], createdAt: `${getOffsetDateISO(2)}T21:10:00+08:00` },
+    { id: 'sl-4', topic: 'DDIA 事务隔离级别精读', courseId: 'study-item-1', hours: 2.5, date: getOffsetDateISO(3), tags: ['数据库内核'], createdAt: `${getOffsetDateISO(3)}T19:45:00+08:00` },
+    { id: 'sl-5', topic: 'TypeScript 类型体操实战', courseId: 'study-item-2', hours: 1.0, date: getOffsetDateISO(4), tags: ['TypeScript'], createdAt: `${getOffsetDateISO(4)}T22:00:00+08:00` },
+    { id: 'sl-6', topic: 'React 并发渲染机制梳理', courseId: 'study-item-5', hours: 1.8, date: getOffsetDateISO(5), tags: ['React 原理'], createdAt: `${getOffsetDateISO(5)}T20:00:00+08:00` },
+    { id: 'sl-7', topic: 'DDIA 存储引擎与 LSM-Tree', courseId: 'study-item-1', hours: 1.2, date: getOffsetDateISO(6), tags: ['数据库内核', '算法与数据结构'], createdAt: `${getOffsetDateISO(6)}T21:30:00+08:00` },
+    // Previous week (days 7..13) total 10.6h
+    { id: 'sl-prev-1', topic: '数据库索引 B+Tree 原理学习', courseId: 'study-item-1', hours: 3.6, date: getOffsetDateISO(8), tags: ['数据库内核'], createdAt: `${getOffsetDateISO(8)}T20:00:00+08:00` },
+    { id: 'sl-prev-2', topic: '前端工程化与构建优化实践', courseId: 'study-item-2', hours: 3.5, date: getOffsetDateISO(10), tags: ['TypeScript', '设计系统'], createdAt: `${getOffsetDateISO(10)}T20:00:00+08:00` },
+    { id: 'sl-prev-3', topic: '英语技术原版文档精读', hours: 3.5, date: getOffsetDateISO(12), tags: ['英语阅读'], createdAt: `${getOffsetDateISO(12)}T20:00:00+08:00` },
+  ];
+
+  // Historical logs across days 14..363 with natural organic rhythms (clustered streaks + rest days)
+  const rand = createSeededRandom(20261210);
+  const topicsPool: Array<{ topic: string; courseId?: string; tags: string[] }> = [
+    { topic: 'DDIA 分布式共识与 Raft 精读', courseId: 'study-item-1', tags: ['分布式系统', '系统架构'] },
+    { topic: 'TypeScript 类型系统进阶练习', courseId: 'study-item-2', tags: ['TypeScript'] },
+    { topic: 'CSAPP 缓存局部性与性能优化', courseId: 'study-item-3', tags: ['操作系统', '性能优化'] },
+    { topic: '高并发限流与微服务容错设计', courseId: 'study-item-4', tags: ['系统架构'] },
+    { topic: 'React Fiber 调度与源码走读', courseId: 'study-item-5', tags: ['React 原理'] },
+    { topic: '数据库事务与 MVCC 机制梳理', courseId: 'study-item-1', tags: ['数据库内核'] },
+    { topic: '算法刷题与数据结构复盘', tags: ['算法与数据结构'] },
+    { topic: '英文技术博客与播客精听', tags: ['英语阅读'] },
+  ];
+  const hourBuckets = [0.5, 1.0, 1.5, 1.5, 2.0, 2.0, 2.5, 3.0, 3.5];
+
+  const historicalLogs: StudyLog[] = [];
+  let momentum = 0.65;
+
+  for (let daysAgo = 14; daysAgo < 364; daysAgo += 1) {
+    // Slowly drifting study momentum creates natural busy/relaxed weeks
+    if (daysAgo % 7 === 0) {
+      momentum = 0.42 + rand() * 0.43; // 42%..85% study probability per week
+    }
+    const iso = getOffsetDateISO(daysAgo);
+    const [y, m, d] = iso.split('-').map(Number);
+    const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    const isWeekend = dow === 0 || dow === 6;
+    const studyProb = Math.min(0.92, momentum + (isWeekend ? 0.12 : 0));
+
+    if (rand() < studyProb) {
+      const picked = topicsPool[Math.floor(rand() * topicsPool.length)];
+      const rawIdx = Math.floor(rand() * hourBuckets.length);
+      const hours = isWeekend
+        ? hourBuckets[Math.min(hourBuckets.length - 1, rawIdx + 1)]
+        : hourBuckets[rawIdx];
+      historicalLogs.push({
+        id: `sl-hist-${daysAgo}`,
+        topic: picked.topic,
+        courseId: picked.courseId,
+        hours,
+        date: iso,
+        tags: picked.tags,
+        createdAt: `${iso}T21:00:00+08:00`,
+      });
+    }
+  }
+
+  return [...recentLogs, ...historicalLogs];
+}
+
+export const INITIAL_STUDY_LOGS: StudyLog[] = buildInitialStudyLogs();
 
 export const INITIAL_STUDY_PLANS: StudyPlanItem[] = [
   { id: 'sp-1', title: 'DDIA 第 5 章：主从复制原理与同步机制', plannedMinutes: 45, completed: true },
@@ -413,7 +488,7 @@ export const INITIAL_STUDY_NOTES: StudyNote[] = [
     content: '异步复制可能导致读己之所写不一致，半同步复制在主库宕机时能保证高可用但存在切换延迟权衡。',
     tags: ['分布式系统', '数据库内核'],
     date: today,
-    updatedAt: `${today}T12:20:00`,
+    updatedAt: `${today}T12:20:00+08:00`,
   },
   {
     id: 'sn-2',
@@ -421,7 +496,7 @@ export const INITIAL_STUDY_NOTES: StudyNote[] = [
     content: '利用 infer 关键字在条件类型中提取函数返回值或构造函数参数，配合模板字面量实现精准路由与事件类型校验。',
     tags: ['TypeScript', 'React 原理'],
     date: yesterday,
-    updatedAt: `${yesterday}T21:15:00`,
+    updatedAt: `${yesterday}T21:15:00+08:00`,
   },
   {
     id: 'sn-3',
@@ -429,7 +504,7 @@ export const INITIAL_STUDY_NOTES: StudyNote[] = [
     content: 'TLB（Translation Lookaside Buffer）作为页表的硬件缓存，大幅减少了访问主存的次数并提升多级页表命中效率。',
     tags: ['操作系统', '性能优化'],
     date: getOffsetDateISO(3),
-    updatedAt: `${getOffsetDateISO(3)}T20:00:00`,
+    updatedAt: `${getOffsetDateISO(3)}T20:00:00+08:00`,
   },
   {
     id: 'sn-4',
@@ -437,18 +512,18 @@ export const INITIAL_STUDY_NOTES: StudyNote[] = [
     content: '令牌桶与漏桶算法在突发流量处理上的差异，以及熔断器半开状态的探测恢复逻辑与降级兜底设计。',
     tags: ['系统架构', '分布式系统'],
     date: getOffsetDateISO(5),
-    updatedAt: `${getOffsetDateISO(5)}T22:10:00`,
+    updatedAt: `${getOffsetDateISO(5)}T22:10:00+08:00`,
   },
 ];
 
 // ==================== Life Seed ====================
 export const INITIAL_HABITS: HabitItem[] = [
-  { id: 'habit-1', name: '早起喝温水', completedDates: buildHabitDates(23, 1) },
-  { id: 'habit-2', name: '晨跑 / 力量训练 30m', completedDates: buildHabitDates(12, 3) },
-  { id: 'habit-3', name: '午间冥想 15 分钟', completedDates: buildHabitDates(8, 4) },
-  { id: 'habit-4', name: '睡前无手机阅读 20m', completedDates: buildHabitDates(19, 5) },
-  { id: 'habit-5', name: '健康轻食与蔬果', completedDates: buildHabitDates(15, 2) },
-  { id: 'habit-6', name: '23:30 前规律入睡', completedDates: buildHabitDates(6, 6) },
+  { id: 'habit-1', name: '早起喝温水', completedDates: buildHabitDates(23, 101) },
+  { id: 'habit-2', name: '晨跑 / 力量训练 30m', completedDates: buildHabitDates(12, 202) },
+  { id: 'habit-3', name: '午间冥想 15 分钟', completedDates: buildHabitDates(8, 303) },
+  { id: 'habit-4', name: '睡前无手机阅读 20m', completedDates: buildHabitDates(19, 404) },
+  { id: 'habit-5', name: '健康轻食与蔬果', completedDates: buildHabitDates(15, 505) },
+  { id: 'habit-6', name: '23:30 前规律入睡', completedDates: buildHabitDates(6, 606) },
 ];
 
 export const INITIAL_HEALTH: DailyHealthRecord = {
@@ -484,7 +559,7 @@ export const INITIAL_JOURNALS: JournalEntry[] = [
     mood: '平静',
     weather: '晴 14°C',
     imageLabel: '晨跑轨迹 · 2 张图片',
-    createdAt: `${today}T09:00:00`,
+    createdAt: `${today}T09:00:00+08:00`,
   },
   {
     id: 'j-2',
@@ -494,7 +569,7 @@ export const INITIAL_JOURNALS: JournalEntry[] = [
     mood: '良好',
     weather: '多云 11°C',
     imageLabel: '书桌角落 · 1 张图片',
-    createdAt: `${getOffsetDateISO(2)}T16:20:00`,
+    createdAt: `${getOffsetDateISO(2)}T16:20:00+08:00`,
   },
   {
     id: 'j-3',
@@ -504,7 +579,7 @@ export const INITIAL_JOURNALS: JournalEntry[] = [
     mood: '平静',
     weather: '小雨 9°C',
     imageLabel: '雨夜书房 · 3 张图片',
-    createdAt: `${getOffsetDateISO(4)}T21:40:00`,
+    createdAt: `${getOffsetDateISO(4)}T21:40:00+08:00`,
   },
 ];
 
@@ -529,12 +604,12 @@ export const INITIAL_SKILL_NODES: SkillTreeNode[] = [
 ];
 
 export const INITIAL_CERTIFICATES: SkillCertificate[] = [
-  { id: 'cert-1', title: 'AWS 认证架构师', subtitle: 'Solutions Architect Pro', earnedDate: '2025.09 获得', tone: 'work' },
-  { id: 'cert-2', title: '雅思 7.5 高分', subtitle: '口语与阅读双优', earnedDate: '2025.05 获得', tone: 'skill' },
-  { id: 'cert-3', title: '连续 100 天精进', subtitle: '高频深度学习勋章', earnedDate: '2025.11 达成', tone: 'life' },
-  { id: 'cert-4', title: '极客时间架构结业', subtitle: '分布式存储专栏满分', earnedDate: '2024.12 认证', tone: 'study' },
-  { id: 'cert-5', title: '20 篇深度专栏', subtitle: '技术写作与架构沉淀', earnedDate: '2026.03 达成', tone: 'brand' },
-  { id: 'cert-6', title: '半马完赛 (21km)', subtitle: '配速 5\'20" 个人 PB', earnedDate: '2025.10 完赛', tone: 'life' },
+  { id: 'cert-1', title: 'AWS 认证架构师', subtitle: 'Solutions Architect Professional 高级云架构设计专业认证', earnedDate: '2025.09 获得', tone: 'work' },
+  { id: 'cert-2', title: '雅思 7.5 高分', subtitle: '口语 7.5 与阅读 8.5 双优，具备全英文技术会议演讲能力', earnedDate: '2025.05 获得', tone: 'skill' },
+  { id: 'cert-3', title: '连续 100 天精进', subtitle: '高频深度学习与每日微习惯坚持里程碑勋章', earnedDate: '2025.11 达成', tone: 'life' },
+  { id: 'cert-4', title: '极客时间架构结业', subtitle: '分布式存储与高可用系统架构专栏满分优秀学员', earnedDate: '2024.12 认证', tone: 'study' },
+  { id: 'cert-5', title: '20 篇深度专栏', subtitle: '技术写作与工程架构沉淀，累计阅读量突破 10 万', earnedDate: '2026.03 达成', tone: 'brand' },
+  { id: 'cert-6', title: '半马完赛 (21km)', subtitle: '配速 5\'20" 个人 PB，全程心率区间控制平稳', earnedDate: '2025.10 完赛', tone: 'life' },
 ];
 
 export const INITIAL_MILESTONES: SkillMilestone[] = [
@@ -545,8 +620,6 @@ export const INITIAL_MILESTONES: SkillMilestone[] = [
 ];
 
 // ==================== Finance Seed ====================
-// Base assets = 162,000 + current month net balance (+6,420) = Total Assets 168,420
-// Liabilities = 20,160 -> Net Worth = 168,420 - 20,160 = 148,260 (exact Stitch match!)
 export const INITIAL_ASSETS: AssetAccount[] = [
   { id: 'acc-1', name: '招商银行储蓄卡', kind: '现金', balance: 35600 },
   { id: 'acc-2', name: '沪深300与纳指基金', kind: '基金', balance: 57200 },
@@ -557,8 +630,6 @@ export const INITIAL_ASSETS: AssetAccount[] = [
 
 export const INITIAL_LIABILITIES = 20160;
 
-// Current month income = 15,800, expense = 9,380 -> Monthly Balance = 6,420 (Savings rate 40.6%)
-// Monthly budget = 16,172 -> Expense 9,380 / 16,172 ≈ 58%
 export const INITIAL_TRANSACTIONS: FinanceTransaction[] = [
   {
     id: 'tx-1',
@@ -568,7 +639,7 @@ export const INITIAL_TRANSACTIONS: FinanceTransaction[] = [
     account: '招商银行',
     note: '本月薪资发放',
     date: getOffsetDateISO(5),
-    createdAt: `${getOffsetDateISO(5)}T10:00:00`,
+    createdAt: `${getOffsetDateISO(5)}T10:00:00+08:00`,
   },
   {
     id: 'tx-2',
@@ -578,7 +649,7 @@ export const INITIAL_TRANSACTIONS: FinanceTransaction[] = [
     account: '天天基金',
     note: '沪深300指数基金红利',
     date: getOffsetDateISO(2),
-    createdAt: `${getOffsetDateISO(2)}T15:00:00`,
+    createdAt: `${getOffsetDateISO(2)}T15:00:00+08:00`,
   },
   {
     id: 'tx-3',
@@ -588,7 +659,7 @@ export const INITIAL_TRANSACTIONS: FinanceTransaction[] = [
     account: '微信零钱',
     note: '本月工作日午餐与咖啡外食汇总',
     date: getOffsetDateISO(1),
-    createdAt: `${yesterday}T13:10:00`,
+    createdAt: `${yesterday}T13:10:00+08:00`,
   },
   {
     id: 'tx-4',
@@ -598,7 +669,7 @@ export const INITIAL_TRANSACTIONS: FinanceTransaction[] = [
     account: '交通卡',
     note: '地铁通勤与城际出行',
     date: getOffsetDateISO(2),
-    createdAt: `${getOffsetDateISO(2)}T08:45:00`,
+    createdAt: `${getOffsetDateISO(2)}T08:45:00+08:00`,
   },
   {
     id: 'tx-5',
@@ -608,7 +679,7 @@ export const INITIAL_TRANSACTIONS: FinanceTransaction[] = [
     account: '支付宝',
     note: '技术原版书籍与在线课程订阅',
     date: getOffsetDateISO(3),
-    createdAt: `${getOffsetDateISO(3)}T20:15:00`,
+    createdAt: `${getOffsetDateISO(3)}T20:15:00+08:00`,
   },
   {
     id: 'tx-6',
@@ -618,7 +689,7 @@ export const INITIAL_TRANSACTIONS: FinanceTransaction[] = [
     account: '招商银行',
     note: '电影演出与周末运动场馆',
     date: getOffsetDateISO(4),
-    createdAt: `${getOffsetDateISO(4)}T19:30:00`,
+    createdAt: `${getOffsetDateISO(4)}T19:30:00+08:00`,
   },
   {
     id: 'tx-7',
@@ -628,9 +699,9 @@ export const INITIAL_TRANSACTIONS: FinanceTransaction[] = [
     account: '工商银行',
     note: '居住物业水电与日用采买',
     date: getOffsetDateISO(6),
-    createdAt: `${getOffsetDateISO(6)}T11:00:00`,
+    createdAt: `${getOffsetDateISO(6)}T11:00:00+08:00`,
   },
-  // Previous month sample transactions (enables rich month-filter verification without altering current month KPIs)
+  // Previous month sample transactions
   {
     id: 'tx-prev-1',
     type: 'income',
@@ -639,7 +710,7 @@ export const INITIAL_TRANSACTIONS: FinanceTransaction[] = [
     account: '招商银行',
     note: '上月薪资发放',
     date: getPrevMonthDateISO(15),
-    createdAt: `${getPrevMonthDateISO(15)}T10:00:00`,
+    createdAt: `${getPrevMonthDateISO(15)}T10:00:00+08:00`,
   },
   {
     id: 'tx-prev-2',
@@ -649,7 +720,7 @@ export const INITIAL_TRANSACTIONS: FinanceTransaction[] = [
     account: '微信零钱',
     note: '上月日常餐饮消费',
     date: getPrevMonthDateISO(20),
-    createdAt: `${getPrevMonthDateISO(20)}T19:00:00`,
+    createdAt: `${getPrevMonthDateISO(20)}T19:00:00+08:00`,
   },
   {
     id: 'tx-prev-3',
@@ -659,7 +730,7 @@ export const INITIAL_TRANSACTIONS: FinanceTransaction[] = [
     account: '工商银行',
     note: '上月房租及水电物业',
     date: getPrevMonthDateISO(5),
-    createdAt: `${getPrevMonthDateISO(5)}T11:20:00`,
+    createdAt: `${getPrevMonthDateISO(5)}T11:20:00+08:00`,
   },
   {
     id: 'tx-prev-4',
@@ -669,12 +740,12 @@ export const INITIAL_TRANSACTIONS: FinanceTransaction[] = [
     account: '支付宝',
     note: '年度架构师专栏续费',
     date: getPrevMonthDateISO(12),
-    createdAt: `${getPrevMonthDateISO(12)}T21:10:00`,
+    createdAt: `${getPrevMonthDateISO(12)}T21:10:00+08:00`,
   },
 ];
 
 export const INITIAL_MONTHLY_BUDGET = 16172;
-export const INITIAL_DINING_BUDGET = 2680; // 3000 / 2680 = +12% over budget -> matches live AI insight!
+export const INITIAL_DINING_BUDGET = 2680;
 export const INITIAL_CATEGORY_BUDGETS: CategoryBudgets = {
   餐饮: 2680,
   交通: 1400,

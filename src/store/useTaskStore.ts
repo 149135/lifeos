@@ -8,6 +8,8 @@ import {
   INITIAL_WORK_HOURS,
 } from '../data/mockData';
 import type {
+  ModuleKey,
+  OkrKeyResult,
   OkrObjective,
   TaskPriority,
   TaskStatus,
@@ -16,6 +18,7 @@ import type {
   WorkProject,
   WorkTask,
 } from '../types/lifeos';
+import { getShanghaiHHMM } from '../utils/dateTime';
 import { migrateTasksV1ToV2 } from './migrations';
 import { CURRENT_SCHEMA_VERSION, createVersionedMigrate } from './schema';
 
@@ -53,17 +56,30 @@ export interface TaskStoreState extends TaskStoreData {
   updateWorkHour: (dayIndex: number, hours: number) => void;
   saveWeeklyReview: (content: string) => void;
   updateKrProgress: (okrId: string, krId: string, nextCurrent: number) => void;
+  addOkr: (input: { code?: string; period: string; title: string }) => void;
   updateOkr: (
     okrId: string,
-    patch: { title?: string; period?: string },
+    patch: { code?: string; title?: string; period?: string },
   ) => void;
+  deleteOkr: (okrId: string) => void;
+  addKeyResult: (
+    okrId: string,
+    input: {
+      title: string;
+      current: number;
+      target: number;
+      unit: string;
+      moduleColor: ModuleKey;
+    },
+  ) => void;
+  updateKeyResult: (
+    okrId: string,
+    krId: string,
+    patch: Partial<Omit<OkrKeyResult, 'id'>>,
+  ) => void;
+  deleteKeyResult: (okrId: string, krId: string) => void;
   hydrateTaskStore: (data: Partial<TaskStoreData>) => void;
   resetTasks: () => void;
-}
-
-function getNowHHMM(): string {
-  const now = new Date();
-  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 }
 
 const defaultTaskData: TaskStoreData = {
@@ -73,7 +89,7 @@ const defaultTaskData: TaskStoreData = {
   okrs: INITIAL_OKRS,
   workHours: INITIAL_WORK_HOURS,
   weeklyReview: INITIAL_WEEKLY_REVIEW,
-  weeklyReviewSavedAt: getNowHHMM(),
+  weeklyReviewSavedAt: getShanghaiHHMM(),
 };
 
 function recomputeProjectProgress(projects: WorkProject[], tasks: WorkTask[]): WorkProject[] {
@@ -251,7 +267,7 @@ export const useTaskStore = create<TaskStoreState>()(
       saveWeeklyReview: (content) =>
         set({
           weeklyReview: content,
-          weeklyReviewSavedAt: getNowHHMM(),
+          weeklyReviewSavedAt: getShanghaiHHMM(),
         }),
 
       updateKrProgress: (okrId, krId, nextCurrent) =>
@@ -270,10 +286,80 @@ export const useTaskStore = create<TaskStoreState>()(
           ),
         })),
 
+      addOkr: ({ code, period, title }) =>
+        set((state) => ({
+          okrs: [
+            ...state.okrs,
+            {
+              id: `okr-${Date.now()}`,
+              code: code?.trim() || `O${state.okrs.length + 1}`,
+              period: period.trim() || '2026 年度目标',
+              title: title.trim(),
+              keyResults: [],
+            },
+          ],
+        })),
+
       updateOkr: (okrId, patch) =>
         set((state) => ({
           okrs: state.okrs.map((okr) =>
             okr.id === okrId ? { ...okr, ...patch } : okr,
+          ),
+        })),
+
+      deleteOkr: (okrId) =>
+        set((state) => ({
+          okrs: state.okrs.filter((okr) => okr.id !== okrId),
+        })),
+
+      addKeyResult: (okrId, { title, current, target, unit, moduleColor }) =>
+        set((state) => ({
+          okrs: state.okrs.map((okr) => {
+            if (okr.id !== okrId) return okr;
+            const safeTarget = Math.max(1, Number(target) || 100);
+            const safeCurrent = Math.max(0, Math.min(safeTarget, Number(current) || 0));
+            const nextKr: OkrKeyResult = {
+              id: `kr-${Date.now()}`,
+              code: `KR${okr.keyResults.length + 1}`,
+              title: title.trim(),
+              current: safeCurrent,
+              target: safeTarget,
+              unit: unit.trim() || '%',
+              moduleColor,
+            };
+            return { ...okr, keyResults: [...okr.keyResults, nextKr] };
+          }),
+        })),
+
+      updateKeyResult: (okrId, krId, patch) =>
+        set((state) => ({
+          okrs: state.okrs.map((okr) => {
+            if (okr.id !== okrId) return okr;
+            return {
+              ...okr,
+              keyResults: okr.keyResults.map((kr) => {
+                if (kr.id !== krId) return kr;
+                const target =
+                  typeof patch.target === 'number' ? Math.max(1, patch.target) : kr.target;
+                const current =
+                  typeof patch.current === 'number'
+                    ? Math.max(0, Math.min(target, patch.current))
+                    : Math.min(target, kr.current);
+                return { ...kr, ...patch, target, current };
+              }),
+            };
+          }),
+        })),
+
+      deleteKeyResult: (okrId, krId) =>
+        set((state) => ({
+          okrs: state.okrs.map((okr) =>
+            okr.id !== okrId
+              ? okr
+              : {
+                  ...okr,
+                  keyResults: okr.keyResults.filter((kr) => kr.id !== krId),
+                },
           ),
         })),
 

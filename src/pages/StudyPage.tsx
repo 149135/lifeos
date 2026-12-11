@@ -12,18 +12,18 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { ModalDialog } from '../components/common/ModalDialog';
-import { formatDateISO, getOffsetDateISO } from '../data/mockData';
 import { useStudyStore, useUIStore } from '../store';
 import type { StudyItem, StudyLog, StudyNote } from '../types/lifeos';
+import { getShanghaiDateISO, getShanghaiOffsetDateISO } from '../utils/dateTime';
 
 const HEATMAP_MONTHS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
 
 const PURPLE_INTENSITY_CLASSES: Record<0 | 1 | 2 | 3 | 4, string> = {
-  0: 'bg-track',
-  1: 'bg-module-study/25',
-  2: 'bg-module-study/45',
-  3: 'bg-module-study/70',
-  4: 'bg-module-study',
+  0: 'bg-heatmap-empty',
+  1: 'bg-study-h1',
+  2: 'bg-study-h2',
+  3: 'bg-study-h3',
+  4: 'bg-study-h4',
 };
 
 export const StudyPage: React.FC = () => {
@@ -47,7 +47,7 @@ export const StudyPage: React.FC = () => {
   const deleteStudyNote = useStudyStore((s) => s.deleteStudyNote);
   const touchSyncedAt = useUIStore((s) => s.touchSyncedAt);
 
-  const todayISO = useMemo(() => formatDateISO(new Date()), []);
+  const todayISO = useMemo(() => getShanghaiDateISO(), []);
   const currentMonthPrefix = todayISO.slice(0, 7);
 
   // Filters
@@ -88,7 +88,7 @@ export const StudyPage: React.FC = () => {
   const [noteTagsInput, setNoteTagsInput] = useState('');
   const [noteDate, setNoteDate] = useState(todayISO);
 
-  // KPI & Annual Heatmap computations
+  // KPI & Annual Heatmap computations (100% live-generated from studyLogs — zero synthetic fake cells)
   const {
     totalStudyHours,
     annualTargetPercent,
@@ -98,12 +98,11 @@ export const StudyPage: React.FC = () => {
     completedBooksCount,
     heatmapWeeks,
     annualActiveDays,
+    longestStudyStreak,
     tagCounts,
   } = useMemo(() => {
-    const logsTotal = logs.reduce((sum, l) => sum + l.hours, 0);
-    // Include baseline archived annual study hours (463.4h) + live logs
-    const totalH = Number((463.4 + logsTotal).toFixed(1));
-    const targetPct = Math.min(100, Math.round((totalH / 500) * 100));
+    const logsTotal = Number(logs.reduce((sum, l) => sum + l.hours, 0).toFixed(1));
+    const targetPct = Math.min(100, Math.round((logsTotal / 500) * 100));
 
     const monthH = Number(
       logs
@@ -114,39 +113,49 @@ export const StudyPage: React.FC = () => {
 
     const courses = items.filter((i) => i.type === 'course');
     const books = items.filter((i) => i.type === 'book');
-    const doneCourses = 13 + courses.filter((c) => c.progress >= 100).length;
+    const doneCourses = courses.filter((c) => c.progress >= 100).length;
     const activeCourses = courses.filter((c) => c.progress < 100).length;
-    const doneBooks = 18 + books.filter((b) => b.progress >= 100).length;
+    const doneBooks = books.filter((b) => b.progress >= 100).length;
 
-    // Build 42-week x 5-row study heatmap blending deterministic archive + live logs
+    // Aggregate actual study hours per YYYY-MM-DD strictly from logs
     const logHoursByDate = new Map<string, number>();
     logs.forEach((l) => {
-      logHoursByDate.set(l.date, (logHoursByDate.get(l.date) || 0) + l.hours);
+      if (l.date <= todayISO) {
+        logHoursByDate.set(l.date, (logHoursByDate.get(l.date) || 0) + l.hours);
+      }
     });
 
-    const totalCells = 42 * 5; // 210 recent study calendar slots for crisp visual density
-    let activeDays = 274;
+    // Build full 52-week x 7-day (364-day) annual heatmap strictly from logHoursByDate
+    const totalWeeks = 52;
+    const rowsPerWeek = 7;
+    const totalCells = totalWeeks * rowsPerWeek;
+    let activeDays = 0;
+    let longestStreak = 0;
+    let currentStreak = 0;
+
     const weeks: Array<Array<{ date: string; hours: number; intensity: 0 | 1 | 2 | 3 | 4 }>> = [];
-    for (let w = 0; w < 42; w += 1) {
+    for (let w = 0; w < totalWeeks; w += 1) {
       const col: Array<{ date: string; hours: number; intensity: 0 | 1 | 2 | 3 | 4 }> = [];
-      for (let r = 0; r < 5; r += 1) {
-        const idx = w * 5 + r;
+      for (let r = 0; r < rowsPerWeek; r += 1) {
+        const idx = w * rowsPerWeek + r;
         const daysAgo = totalCells - 1 - idx;
-        const iso = getOffsetDateISO(daysAgo);
-        const liveHours = logHoursByDate.get(iso);
-        let hours = liveHours ?? 0;
-        if (liveHours === undefined && daysAgo > 13) {
-          const seed = (idx * 17 + w * 5 + r * 3) % 11;
-          hours = seed <= 2 ? 0 : seed <= 4 ? 0.8 : seed <= 7 ? 1.6 : seed <= 9 ? 2.4 : 3.2;
-        } else if (liveHours && liveHours > 0) {
+        const iso = getShanghaiOffsetDateISO(daysAgo);
+        const hours = Number((logHoursByDate.get(iso) || 0).toFixed(1));
+        if (hours > 0) {
           activeDays += 1;
+          currentStreak += 1;
+          if (currentStreak > longestStreak) longestStreak = currentStreak;
+        } else {
+          currentStreak = 0;
         }
+
         let intensity: 0 | 1 | 2 | 3 | 4 = 0;
-        if (hours >= 2.8) intensity = 4;
-        else if (hours >= 1.8) intensity = 3;
+        if (hours >= 3.0) intensity = 4;
+        else if (hours >= 2.0) intensity = 3;
         else if (hours >= 1.0) intensity = 2;
         else if (hours > 0) intensity = 1;
-        col.push({ date: iso, hours: Number(hours.toFixed(1)), intensity });
+
+        col.push({ date: iso, hours, intensity });
       }
       weeks.push(col);
     }
@@ -162,7 +171,7 @@ export const StudyPage: React.FC = () => {
     const sortedTags = Array.from(tMap.entries()).sort((a, b) => b[1] - a[1]);
 
     return {
-      totalStudyHours: totalH,
+      totalStudyHours: logsTotal,
       annualTargetPercent: targetPct,
       monthlyStudyHours: monthH,
       completedCoursesCount: doneCourses,
@@ -170,9 +179,10 @@ export const StudyPage: React.FC = () => {
       completedBooksCount: doneBooks,
       heatmapWeeks: weeks,
       annualActiveDays: activeDays,
+      longestStudyStreak: longestStreak,
       tagCounts: sortedTags,
     };
-  }, [logs, items, notes, currentMonthPrefix]);
+  }, [logs, items, notes, currentMonthPrefix, todayISO]);
 
   const filteredItems = useMemo(() => {
     const q = itemQuery.trim().toLowerCase();
@@ -453,9 +463,9 @@ export const StudyPage: React.FC = () => {
       <section className="bg-surface border border-line rounded-card p-5 shadow-card flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-[16px] font-semibold text-ink">2026 全年学习日历热力图</h2>
+            <h2 className="text-[16px] font-semibold text-ink">全年学习日历热力图</h2>
             <p className="text-[12px] text-muted mt-0.5 tabular-num">
-              全年累计学习 {annualActiveDays} 天 · 最长连续 31 天
+              近 52 周累计学习 {annualActiveDays} 天 · 最长连续 {longestStudyStreak} 天
             </p>
           </div>
           <div className="flex items-center gap-2 text-[11px] text-muted">
@@ -474,26 +484,27 @@ export const StudyPage: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto pb-1">
-          <div className="min-w-[680px]">
+          <div className="min-w-[740px]">
             <div className="grid grid-cols-12 text-[11px] text-muted mb-2 pl-7">
               {HEATMAP_MONTHS.map((m) => (
                 <span key={m}>{m}</span>
               ))}
             </div>
             <div className="flex gap-2 items-center">
-              <div className="flex flex-col justify-between h-[76px] text-[10px] text-muted shrink-0 w-5">
+              <div className="flex flex-col justify-between h-[102px] text-[10px] text-muted shrink-0 w-5">
                 <span>一</span>
                 <span>三</span>
                 <span>五</span>
+                <span>日</span>
               </div>
-              <div className="flex-1 grid grid-flow-col auto-cols-fr gap-1">
+              <div className="flex-1 grid grid-flow-col auto-cols-fr gap-[3px]">
                 {heatmapWeeks.map((week, wIdx) => (
-                  <div key={wIdx} className="flex flex-col gap-1">
+                  <div key={wIdx} className="flex flex-col gap-[3px]">
                     {week.map((cell) => (
                       <div
                         key={cell.date}
                         title={`${cell.date}：学习 ${cell.hours} 小时`}
-                        className={`w-full aspect-square max-w-[13px] rounded-[3px] ${PURPLE_INTENSITY_CLASSES[cell.intensity]} transition-opacity hover:opacity-80`}
+                        className={`w-[12px] h-[12px] rounded-[2px] ${PURPLE_INTENSITY_CLASSES[cell.intensity]} transition-opacity hover:opacity-80`}
                       />
                     ))}
                   </div>
@@ -1011,8 +1022,9 @@ export const StudyPage: React.FC = () => {
               学习时长（小时）
               <input
                 type="number"
-                step="0.1"
-                min="0.1"
+                step="0.5"
+                min="0.5"
+                max="16"
                 required
                 value={logHours}
                 onChange={(e) => setLogHours(e.target.value)}

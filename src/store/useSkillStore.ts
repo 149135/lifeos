@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
-  formatDateISO,
   INITIAL_CERTIFICATES,
   INITIAL_MILESTONES,
   INITIAL_SKILL_NODES,
@@ -15,6 +14,7 @@ import type {
   SkillTreeNode,
   VersionedState,
 } from '../types/lifeos';
+import { getShanghaiStamp } from '../utils/dateTime';
 import { migrateSkillsV1ToV2 } from './migrations';
 import { CURRENT_SCHEMA_VERSION, createVersionedMigrate } from './schema';
 
@@ -55,8 +55,7 @@ export interface SkillStoreState extends SkillStoreData {
 }
 
 function nowStamp(): string {
-  const now = new Date();
-  return `${formatDateISO(now)} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  return getShanghaiStamp();
 }
 
 const defaultSkillData: SkillStoreData = {

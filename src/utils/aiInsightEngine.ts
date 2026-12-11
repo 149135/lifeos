@@ -172,6 +172,6 @@ export function generateLocalRuleInsights(
   return {
     headline: `${studyClause}，${financeClause}${taskClause}`,
     rules,
-    engineLabel: '本地规则引擎 v2.0（预留大模型 API 接口）',
+    engineLabel: '本地规则分析引擎（离线可用）',
   };
 }

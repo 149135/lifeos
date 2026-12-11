@@ -21,7 +21,6 @@ import {
   YAxis,
 } from 'recharts';
 import { ModalDialog } from '../components/common/ModalDialog';
-import { formatDateISO } from '../data/mockData';
 import { useFinanceStore, useUIStore } from '../store';
 import type {
   AssetAccount,
@@ -31,6 +30,8 @@ import type {
   IncomeCategory,
   TransactionType,
 } from '../types/lifeos';
+import { getShanghaiDateISO } from '../utils/dateTime';
+import { allocatePercentagesLargestRemainder } from '../utils/math';
 
 const EXPENSE_CATEGORIES: ExpenseCategory[] = ['餐饮', '交通', '学习', '娱乐', '其他'];
 const INCOME_CATEGORIES: IncomeCategory[] = ['薪资', '理财收益', '兼职', '其他收入'];
@@ -75,7 +76,7 @@ export const FinancePage: React.FC = () => {
   const setCategoryBudgets = useFinanceStore((s) => s.setCategoryBudgets);
   const touchSyncedAt = useUIStore((s) => s.touchSyncedAt);
 
-  const todayISO = useMemo(() => formatDateISO(new Date()), []);
+  const todayISO = useMemo(() => getShanghaiDateISO(), []);
   const currentMonthYM = todayISO.slice(0, 7);
 
   // Filters
@@ -190,7 +191,7 @@ export const FinancePage: React.FC = () => {
       monthlyBudget > 0 ? Math.round((actExp / monthlyBudget) * 100) : 0;
     const remaining = monthlyBudget - actExp;
 
-    // Asset allocation grouped by kind
+    // Asset allocation grouped by kind using Largest Remainder Method (always sums to 100%)
     const kindTotals = new Map<AssetAccount['kind'], number>();
     ASSET_KINDS.forEach((k) => kindTotals.set(k, 0));
     assets.forEach((a) => {
@@ -198,19 +199,14 @@ export const FinancePage: React.FC = () => {
     });
     // Add live cashflow delta into 现金 so donut sum equals totalAssets
     kindTotals.set('现金', Math.max(0, (kindTotals.get('现金') || 0) + currBal));
-    const donutTotal = Math.max(
-      1,
-      Array.from(kindTotals.values()).reduce((s, v) => s + v, 0),
-    );
-    const slices = ASSET_KINDS.map((kind) => {
-      const value = kindTotals.get(kind) || 0;
-      return {
-        kind,
-        value,
-        percent: Math.round((value / donutTotal) * 100),
-        colorVar: ASSET_KIND_COLORS[kind],
-      };
-    });
+    const kindValues = ASSET_KINDS.map((kind) => kindTotals.get(kind) || 0);
+    const kindPercents = allocatePercentagesLargestRemainder(kindValues);
+    const slices = ASSET_KINDS.map((kind, idx) => ({
+      kind,
+      value: kindValues[idx],
+      percent: kindPercents[idx],
+      colorVar: ASSET_KIND_COLORS[kind],
+    }));
 
     // Net worth trend curves ending at live netWorth
     const points1Y = Array.from({ length: 12 }, (_, i) => {

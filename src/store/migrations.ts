@@ -30,6 +30,7 @@ import {
   type TaskStatus,
   type WorkTask,
 } from '../types/lifeos';
+import { getShanghaiHHMM } from '../utils/dateTime';
 import { CURRENT_SCHEMA_VERSION } from './schema';
 
 const VALID_CARD_KEYS = new Set<DashboardCardKey>(DEFAULT_DASHBOARD_ORDER);
@@ -45,8 +46,7 @@ function normalizeDashboardOrder(raw: unknown): DashboardCardKey[] {
 }
 
 function getNowHHMM(): string {
-  const now = new Date();
-  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  return getShanghaiHHMM();
 }
 
 /**
@@ -219,6 +219,10 @@ export function migrateUIV1ToV2(
     schemaVersion: CURRENT_SCHEMA_VERSION,
     theme: state.theme === 'dark' ? 'dark' : 'light',
     hiddenModules,
+    hiddenPositions:
+      state.hiddenPositions && typeof state.hiddenPositions === 'object'
+        ? state.hiddenPositions
+        : {},
     moduleOrder: normalizeDashboardOrder(state.moduleOrder),
     lastSeenVersion: null, // Trigger LifeOS 2.0 release onboarding card once after upgrade
     roadmapSuggestions: Array.isArray(state.roadmapSuggestions)

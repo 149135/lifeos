@@ -15,15 +15,15 @@ export interface LifeModuleCardProps {
 function getHeatCellClass(intensity: HeatmapCell['intensity']): string {
   switch (intensity) {
     case 4:
-      return 'bg-module-life';
+      return 'bg-life-h4';
     case 3:
-      return 'bg-module-life/75';
+      return 'bg-life-h3';
     case 2:
-      return 'bg-module-life/50';
+      return 'bg-life-h2';
     case 1:
-      return 'bg-module-life/25';
+      return 'bg-life-h1';
     default:
-      return 'bg-subtle';
+      return 'bg-heatmap-empty';
   }
 }
 
@@ -55,23 +55,25 @@ export const LifeModuleCard: React.FC<LifeModuleCardProps> = ({
             <span className="font-semibold text-muted">习惯打卡热力图（近 12 周）</span>
             <span className="flex items-center gap-1 text-[11px] text-muted">
               <span>少</span>
-              <span className="w-2.5 h-2.5 rounded-[2px] bg-subtle" />
-              <span className="w-2.5 h-2.5 rounded-[2px] bg-module-life/40" />
-              <span className="w-2.5 h-2.5 rounded-[2px] bg-module-life" />
+              <span className="w-2.5 h-2.5 rounded-[2px] bg-heatmap-empty" />
+              <span className="w-2.5 h-2.5 rounded-[2px] bg-life-h2" />
+              <span className="w-2.5 h-2.5 rounded-[2px] bg-life-h4" />
               <span>多</span>
             </span>
           </div>
 
-          <div className="bg-canvas border border-line rounded-control p-3 grid grid-cols-12 gap-1.5">
-            {heatmapCells.map((cell) => (
-              <div
-                key={cell.date}
-                title={`${cell.date}：完成 ${cell.count} 项习惯`}
-                className={`w-full aspect-square rounded-[3px] ${getHeatCellClass(
-                  cell.intensity,
-                )}`}
-              />
-            ))}
+          <div className="bg-canvas border border-line rounded-control p-3 overflow-x-auto flex justify-center">
+            <div className="grid grid-flow-col grid-rows-7 gap-[3px] w-fit">
+              {heatmapCells.map((cell) => (
+                <div
+                  key={cell.date}
+                  title={`${cell.date}：完成 ${cell.count} 项习惯`}
+                  className={`w-[12px] h-[12px] rounded-[2px] ${getHeatCellClass(
+                    cell.intensity,
+                  )}`}
+                />
+              ))}
+            </div>
           </div>
         </div>
 

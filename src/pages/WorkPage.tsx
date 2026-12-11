@@ -21,9 +21,9 @@ import {
   YAxis,
 } from 'recharts';
 import { ModalDialog } from '../components/common/ModalDialog';
-import { formatDateISO } from '../data/mockData';
 import { useTaskStore, useUIStore } from '../store';
 import type { TaskPriority, TaskStatus, WorkProject, WorkTask } from '../types/lifeos';
+import { getShanghaiDateISO } from '../utils/dateTime';
 
 interface KanbanColumnDef {
   status: TaskStatus;
@@ -64,7 +64,7 @@ export const WorkPage: React.FC = () => {
   const saveWeeklyReview = useTaskStore((s) => s.saveWeeklyReview);
   const touchSyncedAt = useUIStore((s) => s.touchSyncedAt);
 
-  const todayISO = useMemo(() => formatDateISO(new Date()), []);
+  const todayISO = useMemo(() => getShanghaiDateISO(), []);
 
   // View & Filters
   const [viewMode, setViewMode] = useState<'board' | 'list'>('board');

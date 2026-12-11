@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
-  formatDateISO,
   INITIAL_HABITS,
   INITIAL_HEALTH,
   INITIAL_HEALTH_TRENDS,
@@ -14,6 +13,7 @@ import type {
   JournalEntry,
   VersionedState,
 } from '../types/lifeos';
+import { getShanghaiDateISO } from '../utils/dateTime';
 import { migrateHabitsV1ToV2 } from './migrations';
 import { CURRENT_SCHEMA_VERSION, createVersionedMigrate } from './schema';
 
@@ -73,7 +73,10 @@ export const useHabitStore = create<HabitStoreState>()(
 
       toggleHabitDate: (habitId, date) =>
         set((state) => {
-          const targetDate = date || formatDateISO(new Date());
+          const todayISO = getShanghaiDateISO();
+          const targetDate = date || todayISO;
+          // Disallow checking future dates
+          if (targetDate > todayISO) return state;
           return {
             habits: state.habits.map((h) => {
               if (h.id !== habitId) return h;

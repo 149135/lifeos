@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BookOpen, CheckSquare, PenLine, Wallet, X } from 'lucide-react';
-import { formatDateISO } from '../../data/mockData';
+import { getShanghaiDateISO } from '../../utils/dateTime';
 import {
   useFinanceStore,
   useHabitStore,
@@ -67,7 +67,7 @@ export const QuickRecordModal: React.FC<QuickRecordModalProps> = () => {
   const addTransaction = useFinanceStore((s) => s.addTransaction);
   const addJournal = useHabitStore((s) => s.addJournal);
 
-  const todayISO = formatDateISO(new Date());
+  const todayISO = getShanghaiDateISO();
 
   // Task form state
   const [taskTitle, setTaskTitle] = useState('');
@@ -155,8 +155,8 @@ export const QuickRecordModal: React.FC<QuickRecordModalProps> = () => {
         setErrorMsg('请输入本次学习主题');
         return;
       }
-      if (!hours || hours <= 0) {
-        setErrorMsg('请输入大于 0 的学习时长');
+      if (!hours || hours < 0.5) {
+        setErrorMsg('请输入不小于 0.5 小时的学习时长');
         return;
       }
       addStudyLog({
@@ -457,8 +457,8 @@ export const QuickRecordModal: React.FC<QuickRecordModalProps> = () => {
                   <input
                     id="qr-study-hours"
                     type="number"
+                    min="0.5"
                     step="0.5"
-                    min="0.1"
                     max="16"
                     value={studyHours}
                     onChange={(e) => setStudyHours(e.target.value)}

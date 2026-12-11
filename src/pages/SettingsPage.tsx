@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { CURRENT_VERSION } from '../config/changelog';
 import {
-  CURRENT_SCHEMA_VERSION,
   useFinanceStore,
   useHabitStore,
   useSkillStore,
@@ -23,6 +22,7 @@ import {
   useTaskStore,
   useUIStore,
 } from '../store';
+import { formatIsoToShanghaiDateTime } from '../utils/dateTime';
 import {
   applyLifeOSBackup,
   buildLifeOSBackupPayload,
@@ -72,7 +72,7 @@ export const SettingsPage: React.FC = () => {
     const kb = (bytes / 1024).toFixed(1);
     setStatusMessage({
       type: 'success',
-      text: `已导出完整数据备份：${filename}（${kb} KB · Schema v${CURRENT_SCHEMA_VERSION}）`,
+      text: `已导出完整数据备份：${filename}（${kb} KB）`,
     });
   };
 
@@ -120,7 +120,7 @@ export const SettingsPage: React.FC = () => {
     applyLifeOSBackup(pendingImport.payload);
     setStatusMessage({
       type: 'success',
-      text: `已成功导入「${pendingImport.filename}」（Schema v${pendingImport.summary.schemaVersion} → v${CURRENT_SCHEMA_VERSION}），所有模块数据已实时更新。`,
+      text: `已成功导入「${pendingImport.filename}」，所有模块数据已实时更新。`,
     });
     setPendingImport(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -145,7 +145,7 @@ export const SettingsPage: React.FC = () => {
             <SettingsIcon className="w-5 h-5 text-brand stroke-[1.75]" />
             <h1 className="text-[22px] leading-7 font-bold text-ink">系统设置</h1>
             <span className="px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-deep text-[11px] font-semibold tabular-num">
-              Schema v{CURRENT_SCHEMA_VERSION}
+              {CURRENT_VERSION}
             </span>
           </div>
           <p className="text-[13px] text-muted mt-1">
@@ -183,7 +183,7 @@ export const SettingsPage: React.FC = () => {
             <div>
               <h2 className="text-[16px] font-semibold text-ink">数据备份与迁移（JSON）</h2>
               <p className="text-[12px] text-muted mt-0.5">
-                所有数据均保存在当前浏览器 localStorage 中，建议定期导出 JSON 快照用于备份或迁移至新设备
+                所有数据均安全保存在当前设备本地浏览器中，建议定期导出 JSON 备份文件用于离线保存或跨设备迁移
               </p>
             </div>
           </div>
@@ -274,7 +274,7 @@ export const SettingsPage: React.FC = () => {
             <div>
               <h3 className="text-[14px] font-semibold text-ink">导入数据（JSON）</h3>
               <p className="text-[12px] text-muted mt-1 leading-relaxed">
-                选择或拖拽之前导出的 <code className="text-ink">lifeos-backup-*.json</code> 文件，支持旧版本 Schema 自动兼容迁移。
+                选择或拖拽之前导出的 <code className="text-ink">lifeos-backup-*.json</code> 文件，自动兼容旧版本备份数据。
               </p>
             </div>
             <div className="flex items-center gap-2.5">
@@ -305,8 +305,7 @@ export const SettingsPage: React.FC = () => {
                 待导入备份预览：{pendingImport.filename}
               </div>
               <span className="text-[11px] text-brand-deep tabular-num">
-                Schema v{pendingImport.summary.schemaVersion} · 导出于{' '}
-                {pendingImport.summary.exportedAt.slice(0, 19).replace('T', ' ')}
+                导出于 {formatIsoToShanghaiDateTime(pendingImport.summary.exportedAt)}
               </span>
             </div>
             <div className="text-[12px] text-muted leading-6 tabular-num">
@@ -345,7 +344,7 @@ export const SettingsPage: React.FC = () => {
           <div>
             <div className="text-[13px] font-medium text-ink">恢复初始示例数据</div>
             <div className="text-[12px] text-muted">
-              清空当前修改并重新写入 LifeOS 2.0 初始示例数据集
+              清空当前修改并重新写入 LifeOS 初始示例数据集
             </div>
           </div>
 
@@ -475,13 +474,13 @@ export const SettingsPage: React.FC = () => {
                 reopenOnboarding();
                 setStatusMessage({
                   type: 'success',
-                  text: '已重新开启总览页「LifeOS 2.0 新功能」引导气泡。',
+                  text: `已重新开启总览页「LifeOS ${CURRENT_VERSION} 新功能」引导弹窗。`,
                 });
               }}
               className="text-[12px] font-medium text-brand-deep hover:underline inline-flex items-center gap-1"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>重新显示 V2.0 新功能引导</span>
+              <span>重新显示 {CURRENT_VERSION} 新功能引导</span>
             </button>
           )}
         </div>

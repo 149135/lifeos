@@ -49,8 +49,8 @@ export const ModulePlaceholderPage: React.FC<ModulePlaceholderPageProps> = ({
     study: `当前本地数据层已记录 ${studyCount} 条学习打卡记录`,
     skill: `当前已追踪 ${skillCount} 个核心能力维度评分`,
     finance: `当前本地数据层已存储 ${txCount} 条收支流水记录`,
-    changelog: '当前运行版本：LifeOS v2.0（已完成设计系统与本地持久化底座）',
-    other: '已接入全局本地持久化存储（Zustand persist · schemaVersion v2）',
+    changelog: '当前运行版本：LifeOS（所有记录保存在本地设备）',
+    other: '已接入本地持久化存储，数据安全保存在当前浏览器',
   };
 
   return (
@@ -88,32 +88,11 @@ export const ModulePlaceholderPage: React.FC<ModulePlaceholderPageProps> = ({
 
       <section className="bg-surface border border-line rounded-card p-8 shadow-card flex flex-col items-start gap-4">
         <div className="text-[15px] font-semibold text-ink">
-          模块详情页占位（下一阶段按 Stitch 高保真稿逐步接入）
+          模块视图即将上线
         </div>
         <p className="text-[13px] text-muted leading-6 max-w-2xl">
-          当前已完成全局导航路由、DESIGN.md 主题体系以及 Zustand 本地持久化数据层接入。
-          {statSummaryMap[summaryKey]}。您现在已可通过顶部「+ 快速记录」录入数据，并在总览控制台实时查看统计变化。
+          {statSummaryMap[summaryKey]}。您现在可通过顶部「+ 快速记录」录入数据，并在总览控制台实时查看统计变化。
         </p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full pt-2">
-          <div className="bg-canvas border border-line rounded-control p-4">
-            <div className="text-[12px] text-muted">路由状态</div>
-            <div className="text-[14px] font-semibold text-status-success mt-1">
-              已打通并高亮当前导航
-            </div>
-          </div>
-          <div className="bg-canvas border border-line rounded-control p-4">
-            <div className="text-[12px] text-muted">本地数据层</div>
-            <div className="text-[14px] font-semibold text-ink mt-1">
-              Zustand Persist · v2 Schema
-            </div>
-          </div>
-          <div className="bg-canvas border border-line rounded-control p-4">
-            <div className="text-[12px] text-muted">Stitch 设计参照</div>
-            <div className="text-[14px] font-semibold text-brand-deep mt-1">
-              .stitch/designs/ 已就绪
-            </div>
-          </div>
-        </div>
       </section>
     </div>
   );

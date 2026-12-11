@@ -21,10 +21,15 @@ import {
   YAxis,
 } from 'recharts';
 import { ModalDialog } from '../components/common/ModalDialog';
-import { formatDateISO, getOffsetDateISO } from '../data/mockData';
 import { useHabitStore, useUIStore } from '../store';
 import { MOOD_EMOJI_MAP } from '../store/useHabitStore';
 import type { DailyHealthRecord, HabitItem, JournalEntry } from '../types/lifeos';
+import {
+  getShanghaiCurrentWeekDates,
+  getShanghaiDateISO,
+  getWeekdayShortFromISO,
+} from '../utils/dateTime';
+import { calcHabitStreak, calcOverallHabitStreak } from '../utils/habitStats';
 
 const MOOD_OPTIONS: Array<{ value: DailyHealthRecord['mood']; emoji: string }> = [
   { value: '开心', emoji: '😄' },
@@ -34,44 +39,10 @@ const MOOD_OPTIONS: Array<{ value: DailyHealthRecord['mood']; emoji: string }> =
   { value: '疲惫', emoji: '😴' },
 ];
 
-const WEEKDAY_LABELS = ['一', '二', '三', '四', '五', '六', '日'];
-const WEEKDAY_FULL = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-
-function getCurrentWeekDates(): Array<{ label: string; iso: string }> {
-  const now = new Date();
-  const jsDay = now.getDay(); // 0 Sun .. 6 Sat
-  const diffToMonday = jsDay === 0 ? -6 : 1 - jsDay;
-  const monday = new Date(now);
-  monday.setDate(now.getDate() + diffToMonday);
-  return WEEKDAY_LABELS.map((label, idx) => {
-    const d = new Date(monday);
-    d.setDate(monday.getDate() + idx);
-    return { label, iso: formatDateISO(d) };
-  });
-}
-
-function calcHabitStreak(completedDates: string[]): number {
-  const set = new Set(completedDates);
-  let streak = 0;
-  for (let i = 0; i < 365; i += 1) {
-    const iso = getOffsetDateISO(i);
-    if (set.has(iso)) {
-      streak += 1;
-    } else if (i === 0) {
-      // Allow yesterday's ongoing streak if today isn't checked yet
-      continue;
-    } else {
-      break;
-    }
-  }
-  return streak;
-}
-
 function formatChineseDateWithWeekday(iso: string): string {
   const parts = iso.split('-').map(Number);
   if (parts.length !== 3) return iso;
-  const d = new Date(parts[0], parts[1] - 1, parts[2]);
-  return `${parts[0]}年${parts[1]}月${parts[2]}日 ${WEEKDAY_FULL[d.getDay()]}`;
+  return `${parts[0]}年${parts[1]}月${parts[2]}日 ${getWeekdayShortFromISO(iso)}`;
 }
 
 export const LifePage: React.FC = () => {
@@ -91,9 +62,9 @@ export const LifePage: React.FC = () => {
   const deleteJournal = useHabitStore((s) => s.deleteJournal);
   const touchSyncedAt = useUIStore((s) => s.touchSyncedAt);
 
-  const todayISO = useMemo(() => formatDateISO(new Date()), []);
+  const todayISO = useMemo(() => getShanghaiDateISO(), []);
   const currentMonthPrefix = todayISO.slice(0, 7);
-  const weekDays = useMemo(() => getCurrentWeekDates(), []);
+  const weekDays = useMemo(() => getShanghaiCurrentWeekDates(), []);
 
   // Filters
   const [habitFilter, setHabitFilter] = useState<'all' | 'pending' | 'done'>('all');
@@ -125,28 +96,18 @@ export const LifePage: React.FC = () => {
 
   // Live metrics
   const { weeklyCompletionRate, overallStreak, avgSleep, avgExercise } = useMemo(() => {
-    const totalSlots = habits.length * weekDays.length;
+    const eligibleWeekDays = weekDays.filter((wd) => wd.iso <= todayISO);
+    const totalSlots = habits.length * Math.max(1, eligibleWeekDays.length);
     let checkedSlots = 0;
-    const dateCounts = new Map<string, number>();
 
     habits.forEach((h) => {
       const set = new Set(h.completedDates);
-      weekDays.forEach((wd) => {
+      eligibleWeekDays.forEach((wd) => {
         if (set.has(wd.iso)) checkedSlots += 1;
-      });
-      h.completedDates.forEach((d) => {
-        dateCounts.set(d, (dateCounts.get(d) || 0) + 1);
       });
     });
 
-    let streak = 0;
-    for (let i = 0; i < 365; i += 1) {
-      if ((dateCounts.get(getOffsetDateISO(i)) || 0) > 0) {
-        streak += 1;
-      } else {
-        break;
-      }
-    }
+    const streak = calcOverallHabitStreak(habits);
 
     const sleepAvg =
       healthTrends.length > 0
@@ -519,11 +480,16 @@ export const LifePage: React.FC = () => {
                   <th className="text-left font-medium py-2.5 pr-3">习惯名称</th>
                   {weekDays.map((wd) => {
                     const isToday = wd.iso === todayISO;
+                    const isFuture = wd.iso > todayISO;
                     return (
                       <th
                         key={wd.iso}
                         className={`text-center font-medium py-2.5 w-10 ${
-                          isToday ? 'text-brand-deep font-semibold' : ''
+                          isToday
+                            ? 'text-brand-deep font-semibold'
+                            : isFuture
+                              ? 'text-muted/50'
+                              : ''
                         }`}
                       >
                         {wd.label}
@@ -551,20 +517,32 @@ export const LifePage: React.FC = () => {
                           {habit.name}
                         </td>
                         {weekDays.map((wd) => {
-                          const checked = dateSet.has(wd.iso);
+                          const isFuture = wd.iso > todayISO;
+                          const checked = !isFuture && dateSet.has(wd.iso);
                           return (
                             <td key={wd.iso} className="py-3 text-center">
                               <button
                                 type="button"
-                                aria-label={`${habit.name} ${wd.iso} ${checked ? '取消打卡' : '打卡'}`}
+                                disabled={isFuture}
+                                title={
+                                  isFuture
+                                    ? `${wd.iso} 为未来日期，暂不可打卡`
+                                    : `${wd.iso} ${checked ? '已打卡（点击取消）' : '点击打卡'}`
+                                }
+                                aria-label={`${habit.name} ${wd.iso} ${
+                                  isFuture ? '未来不可打卡' : checked ? '取消打卡' : '打卡'
+                                }`}
                                 onClick={() => {
+                                  if (isFuture) return;
                                   toggleHabitDate(habit.id, wd.iso);
                                   touchSyncedAt();
                                 }}
                                 className={`w-7 h-7 rounded-full inline-flex items-center justify-center transition-all ${
-                                  checked
-                                    ? 'bg-module-life text-white shadow-sm hover:opacity-90'
-                                    : 'bg-canvas border border-line text-transparent hover:border-module-life hover:text-module-life/50'
+                                  isFuture
+                                    ? 'bg-subtle border border-line/60 text-transparent opacity-40 cursor-not-allowed'
+                                    : checked
+                                      ? 'bg-module-life text-white shadow-sm hover:opacity-90'
+                                      : 'bg-canvas border border-line text-transparent hover:border-module-life hover:text-module-life/50'
                                 }`}
                               >
                                 <Check className="w-3.5 h-3.5 stroke-[2.5]" />

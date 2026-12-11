@@ -1,6 +1,6 @@
 /**
  * LifeOS 版本更新日志与产品路线图统一配置
- * 顶部导航徽标、页脚版本号、更新日志页及首次进入引导卡片均从此处读取。
+ * 顶部导航徽标、页脚版本号、更新日志页及首次进入引导弹窗均从此处读取。
  */
 
 export interface ChangelogEntry {
@@ -9,9 +9,9 @@ export interface ChangelogEntry {
 }
 
 export interface ChangelogRelease {
-  readonly version: string; // e.g. 'v2.0'
-  readonly semver: string; // e.g. 'v2.0.0'
-  readonly releaseDate: string; // e.g. '2026年12月08日'
+  readonly version: string; // e.g. 'v2.1'
+  readonly semver: string; // e.g. 'v2.1.0'
+  readonly releaseDate: string; // e.g. '2026年12月10日'
   readonly isCurrent?: boolean;
   readonly summary: string;
   readonly bannerTitle?: string;
@@ -34,74 +34,135 @@ export interface RoadmapItem {
 
 export const CHANGELOG_RELEASES: ReadonlyArray<ChangelogRelease> = [
   {
-    version: 'v2.0',
-    semver: 'v2.0.0',
-    releaseDate: '2026年12月08日',
+    version: 'v2.1',
+    semver: 'v2.1.0',
+    releaseDate: '2026年12月10日',
     isCurrent: true,
-    summary: '全新 2.0 深度工作台、AI 智能洞察、OKR 目标追踪与自定义拖拽布局',
-    bannerTitle: 'LifeOS 2.0 已发布',
+    summary: '全面优化移动端抽屉导航、补齐日记/目标/习惯三大独立页与全站数据真实性',
+    bannerTitle: 'LifeOS 2.1 体验与数据全面升级',
     bannerHighlight:
-      '全新五大模块深度工作台、AI 智能洞察、OKR 目标追踪与模块拖拽排序现已全面上线，助你更从容地掌控生活与成长节奏。',
+      '补齐日记随笔、目标计划与习惯打卡三大独立页面，新增移动端抽屉导航与全屏搜索，并全面升级时区、热力图、连续打卡与资产占比计算精度。',
     onboardingBullets: [
-      '新增 AI 智能洞察卡片与规则引擎分析',
-      '全新目标 OKR 进度追踪与快捷编辑',
-      '模块卡片支持右上角 ⋯ 隐藏与拖拽排序，布局持久化到本地',
-      '支持深色模式切换与 v1 → v2 本地数据无损迁移',
+      '移动端顶部新增左侧滑出抽屉导航，小屏快捷记录与全屏搜索体验升级',
+      '完整上线「日记随笔」「目标计划 (OKR)」「习惯打卡」三大独立管理页',
+      '全站统一北京时间（Asia/Shanghai），项目进度、连续打卡与全年学习热力图 100% 实时生成',
+      '支持任意子页面直接访问与刷新，资产占比采用最大余数法精准合计 100%',
     ],
     features: [
       {
-        title: 'AI 智能洞察与周报规则引擎',
+        title: '移动端抽屉导航与全屏搜索面板',
         description:
-          '基于本地任务、学习时长、餐饮及月度预算、习惯连续打卡数据实时生成洞察与行动建议，并预留大模型 API 扩展接口。',
+          '宽度小于桌面端断点时自动在顶部左侧提供汉堡菜单与左侧滑出导航抽屉，搜索框收起为放大镜图标并支持全屏搜索与 ⌘K / Ctrl+K 快捷键，小屏下快速记录按钮精简为「+」图标防挤压。',
+      },
+      {
+        title: '完整上线「日记随笔」「目标计划」「习惯打卡」三大页面',
+        description:
+          '全面打通左侧「记录」分组下的三个独立工作台，复用全局持久化数据并支持新增、编辑、删除与多维筛选，清理所有占位提示。',
+      },
+      {
+        title: '首次进入居中新功能模态引导',
+        description:
+          '版本更新后的首次引导调整为居中模态弹窗，视觉聚焦且不再遮挡页面底部卡片，关闭后不再重复弹出。',
+      },
+    ],
+    improvements: [
+      {
+        title: '全站数据真实性与精准算法升级',
+        description:
+          '总览「进行中项目」进度由关联任务实时计算；习惯连续天数实时基于打卡记录统计并禁止勾选未来日期；学习页 52 周热力图完全基于自然分布的学习打卡记录生成；资产配置与支出占比改用最大余数法保证合计恒为 100%。',
+      },
+      {
+        title: '模块隐藏原位恢复与生活热力图规范化',
+        description:
+          '总览隐藏模块恢复后精准回到原排序位置；生活模块热力图统一为 12px 固定方格、3px 间距及浅/深色规范空格色；能力页证书说明最多展示 2 行并支持悬停查看全文；更新日志分类标题精简为单图标展示。',
+      },
+      {
+        title: '子页面路由刷新稳定性加固',
+        description:
+          '采用 HashRouter 静态部署兼容路由策略，确保线上任何子页面直接访问或浏览器刷新均稳定打开。',
+      },
+    ],
+    fixes: [
+      {
+        title: '修复「最近动态时间线」显示 UTC 时区偏差',
+        description:
+          '全站日期、问候与时间线记录统一按本地时区（Asia/Shanghai）解析与格式化，彻底消除 8 小时时差。',
+      },
+      {
+        title: '修复学习打卡时长输入框无法输入 1、2、2.5 等数值',
+        description:
+          '将学习时长输入约束修正为 min="0.5" 与 step="0.5"，确保半小时及整小时数值均顺利通过表单校验。',
+      },
+      {
+        title: '修复「快速记录」下拉菜单未随主按钮或外部点击关闭',
+        description:
+          '点击「快速记录」主按钮、打开弹窗、点击外部区域或按 Esc 键时均立即自动收起下拉菜单。',
+      },
+    ],
+  },
+  {
+    version: 'v2.0',
+    semver: 'v2.0.0',
+    releaseDate: '2026年12月08日',
+    isCurrent: false,
+    summary: '全新 2.0 深度工作台、AI 智能洞察、OKR 目标追踪与自定义拖拽布局',
+    bannerTitle: 'LifeOS 2.0 已发布',
+    bannerHighlight:
+      '全新五大模块深度工作台、AI 智能洞察、OKR 目标追踪与模块拖拽排序全面上线，助你更从容地掌控生活与成长节奏。',
+    features: [
+      {
+        title: 'AI 智能洞察与周报规则分析',
+        description:
+          '基于本地任务、学习时长、餐饮及月度预算、习惯连续打卡数据实时生成洞察与行动建议，并预留大模型接口扩展能力。',
       },
       {
         title: '目标 OKR 追踪与卡片自定义布局',
         description:
-          '总览页新增年度目标 OKR 模块，支持直接调整关键结果进度；所有模块卡片均支持隐藏与拖拽排序，偏好自动保存本地。',
+          '总览页新增年度目标 OKR 模块，支持直接调整关键结果进度；所有模块卡片均支持隐藏与拖拽排序，布局偏好自动保存本地。',
       },
       {
-        title: '深色模式（Dark Mode）全量适配',
+        title: '深色模式全量适配',
         description:
-          '基于 Tailwind dark 类实现深墨蓝灰护眼配色，五大模块识别色同步提亮优化对比度，主题偏好持久保存在本地。',
+          '深墨蓝灰护眼配色覆盖全站页面与图表，五大模块识别色同步提亮优化对比度，主题偏好持久保存本地。',
       },
       {
-        title: '版本更新日志与 Schema v1 → v2 数据迁移',
+        title: '版本更新日志与无损数据升级',
         description:
-          '新增版本时间线与路线图看板；数据底座升级至 Schema v2，自动无损迁移旧版本本地数据并支持 JSON 导出导入。',
+          '新增版本时间线与路线图看板，支持旧版本本地数据自动无损升级与完整 JSON 导出导入。',
       },
     ],
     improvements: [
       {
         title: '排版与等宽数字精度提升',
         description:
-          '全站统一 Noto Sans SC + Inter 等宽数字对齐（tabular-nums），KPI、金额与百分比对比一目了然。',
+          '全站统一等宽数字对齐，核心指标、金额与百分比对比一目了然。',
       },
       {
         title: '图表矢量渲染与交互提速',
         description:
-          '统一浅色与深色语义 CSS 变量驱动 Recharts 柱状图、雷达图、环形图与趋势折线，切换主题即时响应。',
+          '统一浅色与深色语义色彩驱动柱状图、雷达图、环形图与趋势折线，切换主题即时响应。',
       },
       {
         title: '快捷记录与全局搜索动线精简',
         description:
-          '顶部「+ 快速记录」与 ⌘K 搜索面板联动全站数据层，高频任务/记账/打卡 3 秒内即可录入并刷新总览。',
+          '顶部「+ 快速记录」与 ⌘K 搜索面板联动全站数据，高频任务/记账/打卡数秒即可完成录入。',
       },
     ],
     fixes: [
       {
         title: '修复深色主题冷启动初始加载闪烁',
         description:
-          '在首屏渲染前预读本地主题偏好并同步 html.dark 类，避免深色模式下刷新页面出现白屏闪动。',
+          '在首屏渲染前预读本地主题偏好，避免深色模式下刷新页面出现白屏闪动。',
       },
       {
         title: '修复理财跨月预算与折线图描边偏差',
         description:
-          '修正按月份筛选收支时的预算汇总逻辑，以及折线图左边界标签裁切和主题变量描边映射问题。',
+          '修正按月份筛选收支时的预算汇总逻辑，以及折线图左边界标签裁切问题。',
       },
       {
         title: '修复习惯连续打卡跨习惯去重统计误差',
         description:
-          '统一每日打卡聚合口径，确保生活详情页每周矩阵与总览 12 周热力图及连胜天数完全一致。',
+          '统一每日打卡聚合口径，确保生活详情页每周矩阵与总览热力图及连胜天数一致。',
       },
     ],
   },
@@ -124,21 +185,21 @@ export const CHANGELOG_RELEASES: ReadonlyArray<ChangelogRelease> = [
       {
         title: '设置页 JSON 数据备份与恢复',
         description:
-          '支持一键导出全站 JSON 快照及拖拽上传校验恢复，保障个人本地数据安全迁移。',
+          '支持一键导出全站 JSON 备份及拖拽上传校验恢复，保障个人本地数据安全迁移。',
       },
     ],
     improvements: [
       {
         title: '侧边栏全高对齐与滚动吸附优化',
         description:
-          '重构侧边导航外层轨道与内部 sticky 布局，在长页面下左右底部自然齐平且导航始终触手可及。',
+          '重构侧边导航外层轨道与内部吸附布局，在长页面下左右底部自然齐平且导航始终触手可及。',
       },
     ],
     fixes: [
       {
         title: '修复窄屏操作按钮折行问题',
         description:
-          '为页面头部操作组补充不换行与收缩保护，避免中等宽度视口下按钮文字折行错位。',
+          '为页面头部操作组补充不换行保护，避免中等宽度视口下按钮文字折行错位。',
       },
     ],
   },
@@ -151,12 +212,12 @@ export const CHANGELOG_RELEASES: ReadonlyArray<ChangelogRelease> = [
       {
         title: 'LifeOS 总览控制台与五大核心领域聚合',
         description:
-          '构建统一设计系统（DESIGN.md）、顶部栏、左侧导航栏与实时计算的四大核心 KPI 及五模块概览卡片。',
+          '构建统一设计规范、顶部栏、左侧导航栏与实时计算的四大核心指标及五模块概览卡片。',
       },
       {
-        title: '本地优先 Zustand 持久化架构',
+        title: '本地优先离线持久化架构',
         description:
-          '建立独立模块 Store 与 Schema 版本迁移底座，实现无需后端依赖的离线可用体验。',
+          '建立独立模块本地数据存储与版本升级底座，实现无需后端依赖的离线可用体验。',
       },
     ],
     improvements: [
@@ -226,6 +287,12 @@ export const INITIAL_ROADMAP_ITEMS: ReadonlyArray<RoadmapItem> = [
   },
   // 已上线
   {
+    id: 'rm-done-0',
+    status: 'shipped',
+    tag: 'v2.1 · 已发布 ✓',
+    title: '移动端抽屉导航、日记/目标/习惯三大独立页与全站数据真实性升级',
+  },
+  {
     id: 'rm-done-1',
     status: 'shipped',
     tag: 'v2.0 · 已发布 ✓',
@@ -236,11 +303,5 @@ export const INITIAL_ROADMAP_ITEMS: ReadonlyArray<RoadmapItem> = [
     status: 'shipped',
     tag: 'v1.1 · 已发布 ✓',
     title: '五大核心模块详情页与 JSON 备份迁移',
-  },
-  {
-    id: 'rm-done-3',
-    status: 'shipped',
-    tag: 'v1.0 · 已发布 ✓',
-    title: 'LifeOS 统一设计系统与总览控制台',
   },
 ];

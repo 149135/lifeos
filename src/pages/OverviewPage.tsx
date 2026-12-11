@@ -106,21 +106,21 @@ export const OverviewPage: React.FC<OverviewPageProps> = () => {
   };
 
   const renderCardContent = (key: DashboardCardKey) => {
-    const idx = moduleOrder.indexOf(key);
+    const visIdx = visibleOrder.indexOf(key);
     const commonLayoutProps = {
       onHide: () => {
         toggleHideModule(key);
         touchSyncedAt();
       },
       onMovePrev:
-        idx > 0
+        visIdx > 0
           ? () => {
               moveModuleByOffset(key, -1);
               touchSyncedAt();
             }
           : undefined,
       onMoveNext:
-        idx < moduleOrder.length - 1
+        visIdx >= 0 && visIdx < visibleOrder.length - 1
           ? () => {
               moveModuleByOffset(key, 1);
               touchSyncedAt();

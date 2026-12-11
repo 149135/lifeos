@@ -22,7 +22,6 @@ import {
   Tooltip,
 } from 'recharts';
 import { ModalDialog } from '../components/common/ModalDialog';
-import { formatDateISO } from '../data/mockData';
 import { useSkillStore, useUIStore } from '../store';
 import type {
   SkillCategory,
@@ -30,6 +29,7 @@ import type {
   SkillMilestone,
   SkillTreeNode,
 } from '../types/lifeos';
+import { getShanghaiDateISO } from '../utils/dateTime';
 
 const TONE_BADGE_CLASSES: Record<SkillCertificate['tone'], string> = {
   work: 'bg-module-work/15 text-module-work',
@@ -64,7 +64,7 @@ export const SkillPage: React.FC = () => {
   const deleteMilestone = useSkillStore((s) => s.deleteMilestone);
   const touchSyncedAt = useUIStore((s) => s.touchSyncedAt);
 
-  const todayISO = useMemo(() => formatDateISO(new Date()), []);
+  const todayISO = useMemo(() => getShanghaiDateISO(), []);
 
   // Filters
   const [categoryFilter, setCategoryFilter] = useState<'all' | SkillCategory>('all');
@@ -612,17 +612,23 @@ export const SkillPage: React.FC = () => {
                   key={cert.id}
                   className="p-3.5 rounded-control bg-canvas border border-line flex items-center justify-between gap-2.5 group hover:border-module-skill/50 transition-colors"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-start gap-3 min-w-0">
                     <div
                       className={`w-10 h-10 rounded-control flex items-center justify-center shrink-0 ${TONE_BADGE_CLASSES[cert.tone]}`}
                     >
                       {renderCertIcon(cert.tone)}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-[13px] font-semibold text-ink truncate">
+                      <h3
+                        title={cert.title}
+                        className="text-[13px] font-semibold text-ink truncate"
+                      >
                         {cert.title}
                       </h3>
-                      <p className="text-[11px] text-muted truncate mt-0.5">
+                      <p
+                        title={`${cert.earnedDate} · ${cert.subtitle}`}
+                        className="text-[11px] text-muted line-clamp-2 leading-4 mt-0.5"
+                      >
                         {cert.earnedDate} · {cert.subtitle}
                       </p>
                     </div>
